@@ -350,5 +350,82 @@
     "mergeCommit": "c984e5f",
     "summary": "Atualização recente: feat(settings): adicionar feedback de issues e ajustar dimensionamento da busca de atalhos",
     "targetVersion": "1.18.0"
+  },
+  {
+    "number": 46,
+    "title": "feat(endpoints): adicionar endpoints proprios de demonstracao e isolamento de resposta por aba",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/46",
+    "author": "Anderson",
+    "mergedAt": "2026-10-28T19:03:49-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "b042e7b",
+    "summary": "Atualização recente: feat(endpoints): adicionar endpoints proprios de demonstracao e isolamento de resposta por aba",
+    "targetVersion": "1.22.0"
+  },
+  {
+    "number": 47,
+    "title": "feat(response): implementar comparador de diff de respostas e alternancia de paineis",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/47",
+    "author": "Anderson",
+    "mergedAt": "2026-10-28T20:02:00-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "1df03b9",
+    "summary": "Atualização recente: feat(response): implementar comparador de diff de respostas e alternancia de paineis",
+    "targetVersion": "1.22.0"
+  },
+  {
+    "number": 48,
+    "title": "fix(security): atualizar vite e configurar overrides para mitigar vulnerabilidades do dependabot",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/48",
+    "author": "Anderson",
+    "mergedAt": "2026-10-29T12:14:42-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "ee707db",
+    "summary": "Atualização recente: fix(security): atualizar vite e configurar overrides para mitigar vulnerabilidades do dependabot",
+    "targetVersion": "1.22.0"
+  },
+  {
+    "number": 49,
+    "title": "feat(e2e): implementar suite completa de testes ponta a ponta com playwright e page objects",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/49",
+    "author": "Anderson",
+    "mergedAt": "2026-10-30T11:52:51-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "aabf1e0",
+    "summary": "Atualização recente: feat(e2e): implementar suite completa de testes ponta a ponta com playwright e page objects",
+    "targetVersion": "1.22.0"
+  },
+  {
+    "number": 50,
+    "title": "chore(deps): bump follow-redirects from 1.16.1 to 1.16.2",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/50",
+    "author": "Anderson",
+    "mergedAt": "2026-11-12T17:43:58-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "033e732",
+    "summary": "Atualização recente: chore(deps): bump follow-redirects from 1.16.1 to 1.16.2",
+    "targetVersion": "1.22.0"
+  },
+  {
+    "number": 51,
+    "title": "chore(deps): bump basic-ftp from 6.2.3 to 6.2.6",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/51",
+    "author": "Anderson",
+    "mergedAt": "2026-11-16T21:36:23-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "8cda899",
+    "summary": "Atualização recente: chore(deps): bump basic-ftp from 6.2.3 to 6.2.6",
+    "targetVersion": "1.22.0"
+  },
+  {
+    "number": 53,
+    "title": "feat(environments): importar e exportar environments do Postman e Trex",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/53",
+    "author": "Anderson",
+    "mergedAt": "2026-11-30T15:19:41-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "2c543b8",
+    "summary": "Atualização recente: feat(environments): importar e exportar environments do Postman e Trex",
+    "targetVersion": "1.22.0"
   }
 ]

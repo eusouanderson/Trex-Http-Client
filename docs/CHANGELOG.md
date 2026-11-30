@@ -1,3 +1,10 @@
+# [1.22.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.21.0...v1.22.0) (2026-11-30)
+
+
+### Features
+
+* **environments:** implementar importação e exportação de environments do Postman e Trex ([27ec9f0](https://github.com/eusouanderson/Trex-Http-Client/commit/27ec9f071c6f3c6759f5eb43db0b4dbbd84b500f)), closes [#52](https://github.com/eusouanderson/Trex-Http-Client/issues/52)
+
 # [1.21.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.20.1...v1.21.0) (2026-10-30)
 
 
