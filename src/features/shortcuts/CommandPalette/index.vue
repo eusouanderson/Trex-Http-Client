@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ArrowUpDown, Search } from 'lucide-vue-next';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useCommandPalette } from './use-command-palette';
 import type { CommandPaletteProps, CommandPaletteEmits } from './interfaces';
 
@@ -28,7 +30,7 @@ const {
       class="w-full max-w-xl overflow-hidden border rounded-xl shadow-2xl border-surface-border bg-surface-panel flex flex-col max-h-[70vh] animate-in fade-in zoom-in-95 duration-100"
     >
       <div class="flex items-center gap-2 px-4 py-3 border-b border-surface-border bg-surface-ground/30">
-        <span class="text-fossil-400 text-sm">🔍</span>
+        <app-icon :icon="Search" size="md" class="text-fossil-400" />
         <input
           v-model="searchQuery"
           type="text"
@@ -76,7 +78,10 @@ const {
       </div>
 
       <div class="px-4 py-2 text-[11px] text-fossil-400 border-t border-surface-border bg-surface-ground/20 flex items-center justify-between">
-        <span>↑↓ para navegar</span>
+        <span class="inline-flex items-center gap-1">
+          <app-icon :icon="ArrowUpDown" size="xs" />
+          <span>para navegar</span>
+        </span>
         <span>Enter para executar</span>
       </div>
     </div>

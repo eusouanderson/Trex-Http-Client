@@ -1,9 +1,20 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
+import {
+  ChevronRight,
+  Folder,
+  FolderOpen,
+  GripVertical,
+  Plus,
+  Search,
+  Upload,
+  X,
+} from 'lucide-vue-next';
 import type { CollectionItem } from '../interfaces';
 import type { CollectionTreeProps, CollectionTreeEmits } from './interfaces';
 import { useCollectionTree } from './use-collection-tree';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { ContextMenu } from '../../../shared/ui/ContextMenu';
 import { ShortcutTooltip } from '../../../shared/ui/ShortcutTooltip';
 import { CollectionRunnerModal } from '../CollectionRunnerModal';
@@ -70,12 +81,12 @@ const handleFileImport = (event: Event): void => {
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold uppercase tracking-wider text-fossil-300">Coleções</span>
         <div class="flex gap-1.5">
-          <button
+            <button
             type="button"
             class="px-2 py-1 text-xs font-semibold text-dino-300 hover:text-dino-200 bg-dino-500/10 hover:bg-dino-500/20 border border-dino-500/30 rounded flex items-center gap-1 transition-colors"
             @click="triggerFileInput"
           >
-            <span>📥</span>
+            <app-icon :icon="Upload" size="xs" />
             <span>Importar</span>
           </button>
           <input
@@ -93,7 +104,7 @@ const handleFileImport = (event: Event): void => {
               class="px-2 py-1 text-xs font-semibold text-dino-300 hover:text-dino-200 bg-dino-500/10 hover:bg-dino-500/20 border border-dino-500/30 rounded flex items-center gap-1 transition-colors"
               @click="addNewCollection()"
             >
-              <span>+</span>
+              <app-icon :icon="Plus" size="xs" />
               <span>Nova</span>
             </button>
           </shortcut-tooltip>
@@ -108,7 +119,7 @@ const handleFileImport = (event: Event): void => {
           placeholder="Filtrar requisições..."
           class="w-full bg-surface-ground border border-surface-border rounded-lg pl-7 pr-3 py-1.5 text-xs text-bone-100 placeholder-fossil-500 focus:outline-none focus:border-dino-400"
         />
-        <span class="absolute left-2.5 top-2 text-xs text-fossil-500">🔍</span>
+        <app-icon :icon="Search" size="xs" class="absolute left-2.5 top-2.5 text-fossil-500 pointer-events-none" />
       </div>
     </div>
 
@@ -140,26 +151,19 @@ const handleFileImport = (event: Event): void => {
               :title="isDraggableDisabled ? 'Desative a busca para reorganizar' : 'Arrastar para reorganizar coleção'"
               @click.stop
             >
-              <svg class="w-3.5 h-3.5 fill-current pointer-events-none" viewBox="0 0 16 16">
-                <circle cx="5" cy="3" r="1.3" />
-                <circle cx="11" cy="3" r="1.3" />
-                <circle cx="5" cy="8" r="1.3" />
-                <circle cx="11" cy="8" r="1.3" />
-                <circle cx="5" cy="13" r="1.3" />
-                <circle cx="11" cy="13" r="1.3" />
-              </svg>
+              <app-icon :icon="GripVertical" size="sm" class="pointer-events-none" />
             </span>
             <span
               class="w-3.5 h-3.5 flex items-center justify-center text-fossil-400 transition-transform duration-200 shrink-0 group-hover:text-bone-100"
               :class="isExpanded(collection.id) ? 'rotate-90 text-dino-400' : ''"
             >
-              <svg class="w-2.5 h-2.5 fill-current" viewBox="0 0 16 16">
-                <path d="M4.5 2.5L11.5 8L4.5 13.5V2.5Z" />
-              </svg>
+              <app-icon :icon="ChevronRight" size="xs" />
             </span>
-            <span class="text-xs shrink-0 select-none">
-              {{ isExpanded(collection.id) ? '📂' : '📁' }}
-            </span>
+            <app-icon
+              :icon="isExpanded(collection.id) ? FolderOpen : Folder"
+              size="sm"
+              class="text-amber-400/90"
+            />
             <input
               v-if="editingCollectionId === collection.id"
               v-model="editingCollectionName"
@@ -199,21 +203,21 @@ const handleFileImport = (event: Event): void => {
               <button
                 type="button"
                 title="Nova Requisição"
-                class="w-5 h-5 flex items-center justify-center text-xs text-dino-400 hover:bg-surface-border rounded"
+                class="w-5 h-5 flex items-center justify-center text-dino-400 hover:bg-surface-border rounded"
                 @click.stop="addNewRequest(collection.id)"
                 @dblclick.stop
               >
-                +
+                <app-icon :icon="Plus" size="xs" />
               </button>
             </shortcut-tooltip>
             <button
               type="button"
               title="Excluir Coleção"
-              class="w-5 h-5 flex items-center justify-center text-xs text-fossil-400 hover:text-magma-400 hover:bg-surface-border rounded"
+              class="w-5 h-5 flex items-center justify-center text-fossil-400 hover:text-magma-400 hover:bg-surface-border rounded"
               @click.stop="deleteCol(collection.id)"
               @dblclick.stop
             >
-              ✕
+              <app-icon :icon="X" size="xs" />
             </button>
           </div>
         </div>
@@ -244,14 +248,7 @@ const handleFileImport = (event: Event): void => {
                   :title="isDraggableDisabled ? 'Desative a busca para reorganizar' : 'Arrastar para reorganizar requisição'"
                   @click.stop
                 >
-                  <svg class="w-2.5 h-2.5 fill-current pointer-events-none" viewBox="0 0 16 16">
-                    <circle cx="5" cy="4" r="1.2" />
-                    <circle cx="11" cy="4" r="1.2" />
-                    <circle cx="5" cy="8" r="1.2" />
-                    <circle cx="11" cy="8" r="1.2" />
-                    <circle cx="5" cy="12" r="1.2" />
-                    <circle cx="11" cy="12" r="1.2" />
-                  </svg>
+                  <app-icon :icon="GripVertical" size="xs" class="pointer-events-none" />
                 </span>
 
                 <span
@@ -330,11 +327,11 @@ const handleFileImport = (event: Event): void => {
                 v-if="editingItemId !== item.id"
                 type="button"
                 title="Excluir"
-                class="w-4 h-4 flex items-center justify-center text-[10px] text-fossil-500 hover:text-magma-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+                class="w-4 h-4 flex items-center justify-center text-fossil-500 hover:text-magma-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
                 @click.stop="deleteItm(collection.id, item.id)"
                 @dblclick.stop
               >
-                ✕
+                <app-icon :icon="X" size="xs" />
               </button>
             </div>
 

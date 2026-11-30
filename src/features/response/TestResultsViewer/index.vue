@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Check, RotateCw, X } from 'lucide-vue-next';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import type { TestResultsViewerProps } from './interfaces';
 import { useTestResultsViewer } from './use-test-results-viewer';
 
@@ -21,14 +23,16 @@ const {
 
     <div v-else class="space-y-4">
       <div class="flex items-center gap-3">
-        <span class="px-2.5 py-1 text-xs font-black rounded-md bg-dino-500/20 text-dino-300 border border-dino-500/30">
-          ✓ PASSOU ({{ totalPassed }})
+        <span class="px-2.5 py-1 text-xs font-black rounded-md bg-dino-500/20 text-dino-300 border border-dino-500/30 inline-flex items-center gap-1.5">
+          <app-icon :icon="Check" size="sm" />
+          <span>PASSOU ({{ totalPassed }})</span>
         </span>
         <span
           v-if="totalFailed > 0"
-          class="px-2.5 py-1 text-xs font-black rounded-md bg-magma-500/20 text-magma-300 border border-magma-500/30"
+          class="px-2.5 py-1 text-xs font-black rounded-md bg-magma-500/20 text-magma-300 border border-magma-500/30 inline-flex items-center gap-1.5"
         >
-          ✕ FALHOU ({{ totalFailed }})
+          <app-icon :icon="X" size="sm" />
+          <span>FALHOU ({{ totalFailed }})</span>
         </span>
       </div>
 
@@ -41,8 +45,8 @@ const {
         >
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span :class="test.passed ? 'text-dino-400 font-bold' : 'text-magma-400 font-bold'">
-                {{ test.passed ? '✓' : '✕' }}
+              <span :class="test.passed ? 'text-dino-400' : 'text-magma-400'" class="inline-flex items-center">
+                <app-icon :icon="test.passed ? Check : X" size="sm" />
               </span>
               <span class="font-semibold text-bone-100">{{ test.name }}</span>
             </div>
@@ -60,7 +64,7 @@ const {
 
       <div v-if="mutations.length > 0" class="border border-surface-border rounded-lg p-3 bg-surface-ground/30 space-y-2">
         <div class="text-xs font-bold text-bone-200 flex items-center gap-1.5 border-b border-surface-border pb-1.5">
-          <span>🔄</span>
+          <app-icon :icon="RotateCw" size="sm" class="text-dino-400" />
           <span>Variáveis de Ambiente Atualizadas</span>
         </div>
         <div class="space-y-1">

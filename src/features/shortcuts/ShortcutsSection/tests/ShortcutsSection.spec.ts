@@ -74,11 +74,10 @@ describe('ShortcutsSection.vue', () => {
       }
 
       expect(wrapper.text()).toContain('Atenção: combinação já usada por:');
-      const closeWarningBtn = wrapper.findAll('button').find((b) => b.text().trim() === '✕');
-      if (closeWarningBtn) {
-        await closeWarningBtn.trigger('click');
-        expect(wrapper.text()).not.toContain('Atenção: combinação já usada por:');
-      }
+      const closeWarningBtn = wrapper.find('button[aria-label="Fechar aviso de conflito"]');
+      expect(closeWarningBtn.exists()).toBe(true);
+      await closeWarningBtn.trigger('click');
+      expect(wrapper.text()).not.toContain('Atenção: combinação já usada por:');
 
       const restoreBtn = wrapper.findAll('button').find((b) => b.text().trim() === 'Restaurar');
       if (restoreBtn) {

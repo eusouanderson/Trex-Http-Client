@@ -1,7 +1,9 @@
+import type { Component } from 'vue';
+
 interface ContextMenuItem {
   id: string;
   label: string;
-  icon?: string;
+  icon?: string | Component;
   danger?: boolean;
   disabled?: boolean;
   divider?: boolean;

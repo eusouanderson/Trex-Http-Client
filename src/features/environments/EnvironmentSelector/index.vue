@@ -41,7 +41,7 @@ const onSelectChange = (event: Event): void => {
         </option>
       </optgroup>
       <optgroup label="Configurações" class="bg-surface-panel font-bold text-amber-400">
-        <option value="manage" class="bg-surface-panel text-amber-400 font-bold">⚙️ Gerenciar Ambientes</option>
+        <option value="manage" class="bg-surface-panel text-amber-400 font-bold">Gerenciar Ambientes</option>
       </optgroup>
     </select>
   </div>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { Zap } from 'lucide-vue-next';
 import { CodeEditor } from '../../../shared/editor/CodeEditor';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import type { TestScriptEditorEmits, TestScriptEditorProps } from './interfaces';
 import { useTestScriptEditor } from './use-test-script-editor';
 
@@ -33,7 +35,7 @@ const {
 
     <div class="flex flex-col w-full p-3 space-y-3 border rounded-lg md:w-64 border-surface-border bg-surface-ground/30">
       <div class="text-xs font-bold text-bone-200 flex items-center gap-1.5 border-b border-surface-border pb-2">
-        <span>⚡</span>
+        <app-icon :icon="Zap" size="sm" class="text-amber-400" />
         <span>Snippets Rápidos</span>
       </div>
 
