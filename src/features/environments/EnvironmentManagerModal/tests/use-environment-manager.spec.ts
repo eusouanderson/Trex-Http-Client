@@ -141,4 +141,83 @@ describe('useEnvironmentManager', () => {
     const manager = useEnvironmentManager(vi.fn());
     expect(manager.selectedEnvironment.value?.id).toBe(env.id);
   });
+
+  it('should import environment from JSON, select it, and alert on invalid JSON', () => {
+    const manager = useEnvironmentManager(vi.fn());
+    const postmanJson = JSON.stringify({
+      name: 'Imported Local',
+      values: [{ key: 'baseUrl', value: 'https://parceiro.localhost', enabled: true }],
+      _postman_variable_scope: 'environment',
+    });
+
+    const imported = manager.importEnvironmentFromJson(postmanJson);
+    expect(imported).not.toBeNull();
+    expect(manager.selectedEnvironment.value?.id).toBe(imported?.id);
+    expect(manager.selectedEnvironment.value?.variables).toHaveLength(1);
+
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+    const failed = manager.importEnvironmentFromJson('invalid-json');
+    expect(failed).toBeNull();
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Erro ao importar ambiente. Certifique-se de que o arquivo é um environment válido do Trex ou do Postman.',
+    );
+    alertSpy.mockRestore();
+  });
+
+  it('should handle importing multiple files and ignore empty file lists', async () => {
+    const manager = useEnvironmentManager(vi.fn());
+    manager.handleFilesImport(null);
+
+    const file1 = new File(
+      [JSON.stringify({ name: 'Env File 1', values: [{ key: 'a', value: '1', enabled: true }] })],
+      'env1.postman_environment.json',
+      { type: 'application/json' },
+    );
+    const file2 = new File(
+      [JSON.stringify({ name: 'Env File 2', variables: [{ key: 'b', value: '2', enabled: true }] })],
+      'env2.trex_environment.json',
+      { type: 'application/json' },
+    );
+
+    const mockFileList = {
+      0: file1,
+      1: file2,
+      length: 2,
+      item: (index: number): File | null => (index === 0 ? file1 : index === 1 ? file2 : null),
+      [Symbol.iterator]: function* () {
+        yield file1;
+        yield file2;
+      },
+    } as unknown as FileList;
+
+    manager.handleFilesImport(mockFileList);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    expect(manager.environments.value.some((e) => e.name === 'Env File 1')).toBe(true);
+    expect(manager.environments.value.some((e) => e.name === 'Env File 2')).toBe(true);
+  });
+
+  it('should export environment as JSON file and handle missing or failing export', () => {
+    const createObjectURLMock = vi.fn().mockReturnValue('blob:env-url');
+    window.URL.createObjectURL = createObjectURLMock;
+    window.URL.revokeObjectURL = vi.fn();
+    const linkClickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    const manager = useEnvironmentManager(vi.fn());
+    manager.handleCreateEnvironment();
+    const envId = manager.selectedEnvironment.value?.id ?? '';
+
+    manager.handleExportEnvironment(envId);
+    expect(createObjectURLMock).toHaveBeenCalled();
+    expect(linkClickSpy).toHaveBeenCalled();
+
+    manager.handleExportEnvironment('non-existent-id');
+
+    const failSpy = vi.spyOn(window.URL, 'createObjectURL').mockImplementationOnce(() => {
+      throw new Error('Export failed');
+    });
+    manager.handleExportEnvironment(envId);
+    failSpy.mockRestore();
+    linkClickSpy.mockRestore();
+  });
 });

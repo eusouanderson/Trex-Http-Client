@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { useEnvironments } from '../../use-environments';
 import EnvironmentManagerModal from '../index.vue';
@@ -114,5 +114,59 @@ describe('EnvironmentManagerModal Component', () => {
       await secondDeleteBtn.trigger('click');
     }
     expect(wrapper.text()).toContain('Nenhum ambiente criado.');
+  });
+
+  it('should trigger import file input, import postman environment, and export environment', async () => {
+    const createObjectURLMock = vi.fn().mockReturnValue('blob:mock-env');
+    window.URL.createObjectURL = createObjectURLMock;
+    window.URL.revokeObjectURL = vi.fn();
+    const linkClickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    const wrapper = mount(EnvironmentManagerModal, {
+      props: {
+        isOpen: true,
+      },
+    });
+
+    const importBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Importar'));
+    expect(importBtn).toBeDefined();
+
+    const fileInput = wrapper.find('input[type="file"]');
+    expect(fileInput.exists()).toBe(true);
+
+    const clickSpy = vi.spyOn(fileInput.element as HTMLInputElement, 'click');
+    await importBtn?.trigger('click');
+    expect(clickSpy).toHaveBeenCalled();
+
+    const postmanEnv = {
+      name: 'DMCS-5101 ACL - Local',
+      values: [{ key: 'baseUrl', value: 'https://parceiro.localhost', enabled: true }],
+      _postman_variable_scope: 'environment',
+    };
+    const file = new File([JSON.stringify(postmanEnv)], 'acl.postman_environment.json', {
+      type: 'application/json',
+    });
+    Object.defineProperty(fileInput.element, 'files', {
+      value: [file],
+      configurable: true,
+    });
+
+    await fileInput.trigger('change');
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.text()).toContain('DMCS-5101 ACL - Local');
+
+    const exportBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Exportar'));
+    expect(exportBtn).toBeDefined();
+    await exportBtn?.trigger('click');
+    expect(createObjectURLMock).toHaveBeenCalled();
+    expect(linkClickSpy).toHaveBeenCalled();
+
+    linkClickSpy.mockRestore();
   });
 });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import type { EnvironmentManagerModalProps, EnvironmentManagerModalEmits } from './interfaces';
 import { useEnvironmentManager } from './use-environment-manager';
 
@@ -19,10 +20,18 @@ const {
   updateEnvironmentName,
   isVariableVisible,
   toggleVariableVisibility,
+  handleFileChange,
+  handleExportEnvironment,
   close,
 } = useEnvironmentManager(() => {
   emit('close');
 });
+
+const fileInputRef = ref<HTMLInputElement | null>(null);
+
+const triggerImport = (): void => {
+  fileInputRef.value?.click();
+};
 </script>
 
 <template>
@@ -44,7 +53,7 @@ const {
 
       <div class="flex flex-1 overflow-hidden">
         <div class="w-64 border-r border-surface-border bg-surface-ground/30 flex flex-col">
-          <div class="p-4 border-b border-surface-border">
+          <div class="p-4 border-b border-surface-border space-y-2">
             <button
               type="button"
               class="w-full py-2 bg-dino-500 hover:bg-dino-600 text-surface-ground font-bold text-xs rounded-lg transition-colors cursor-pointer"
@@ -52,6 +61,23 @@ const {
             >
               + Novo Ambiente
             </button>
+            <button
+              type="button"
+              class="w-full py-2 bg-dino-500/10 hover:bg-dino-500/20 text-dino-300 hover:text-dino-200 border border-dino-500/30 font-semibold text-xs rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              @click="triggerImport"
+            >
+              <span>📥</span>
+              <span>Importar Ambiente</span>
+            </button>
+            <input
+              ref="fileInputRef"
+              type="file"
+              accept=".json"
+              multiple
+              aria-label="Importar arquivo de ambiente JSON"
+              class="hidden"
+              @change="handleFileChange"
+            />
           </div>
           <div class="flex-1 overflow-y-auto p-2 space-y-1">
             <button
@@ -111,6 +137,15 @@ const {
                 >
                   ✓ Ativo
                 </span>
+
+                <button
+                  type="button"
+                  class="text-xs px-2.5 py-1.5 bg-surface-ground hover:bg-surface-hover border border-surface-border hover:border-dino-400 text-bone-200 hover:text-dino-300 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1"
+                  @click="handleExportEnvironment(selectedEnvironment.id)"
+                >
+                  <span>📤</span>
+                  <span>Exportar</span>
+                </button>
 
                 <button
                   type="button"
