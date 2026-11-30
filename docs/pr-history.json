@@ -427,5 +427,16 @@
     "mergeCommit": "2c543b8",
     "summary": "Atualização recente: feat(environments): importar e exportar environments do Postman e Trex",
     "targetVersion": "1.22.0"
+  },
+  {
+    "number": 54,
+    "title": "refactor(ui): padronizar ícones da aplicação com lucide-vue-next",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/54",
+    "author": "Anderson",
+    "mergedAt": "2026-11-30T16:03:54-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "73beeff",
+    "summary": "Atualização recente: refactor(ui): padronizar ícones da aplicação com lucide-vue-next",
+    "targetVersion": "1.22.1"
   }
 ]

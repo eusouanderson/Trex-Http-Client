@@ -197,5 +197,44 @@
     },
     "pullRequestsCount": 0,
     "pullRequests": []
+  },
+  {
+    "version": "1.22.1",
+    "releaseDate": "2026-11-30T18:56:25.867Z",
+    "commitHash": "73beeff",
+    "lighthouse": {
+      "status": "pending",
+      "auditedAt": "2026-10-21T23:30:00.000Z",
+      "url": "http://localhost:4173/Trex-Http-Client/",
+      "scores": {
+        "performance": 100,
+        "accessibility": 85,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 500,
+        "fcpFormatted": "0.5 s",
+        "lcpMs": 700,
+        "lcpFormatted": "0.7 s",
+        "clsScore": 0,
+        "clsFormatted": "0"
+      },
+      "errorMessage": "Auditoria da versão atual pendente. Exibindo última auditoria válida da versão 1.13.0 (2026-10-21T23:30:00.000Z)."
+    },
+    "bundle": {
+      "status": "unavailable",
+      "measuredAt": "2026-11-30T18:56:25.868Z",
+      "initialJsRawBytes": 0,
+      "initialJsGzipBytes": 0,
+      "totalJsGzipBytes": 0,
+      "totalCssGzipBytes": 0,
+      "maxInitialJsGzipLimit": 0,
+      "maxTotalJsGzipLimit": 0,
+      "maxTotalCssGzipLimit": 0,
+      "isBudgetRespected": false
+    },
+    "pullRequestsCount": 0,
+    "pullRequests": []
   }
 ]

@@ -1,3 +1,10 @@
+## [1.22.1](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.22.0...v1.22.1) (2026-11-30)
+
+
+### Refactoring
+
+* **ui:** padronizar ícones da aplicação com lucide-vue-next ([361a72a](https://github.com/eusouanderson/Trex-Http-Client/commit/361a72a7bd588440ce7b53bd0ce06df4fb811ea9))
+
 # [1.22.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.21.0...v1.22.0) (2026-11-30)
 
 
