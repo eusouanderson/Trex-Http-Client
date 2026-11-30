@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/Trex-Http-Client/docs/">
+  <title>Guia de Scripts de Testes (tx.* / pm.*) — Trex Docs</title>
+  <link rel="icon" type="image/png" href="../../logos/Trex.png">
+  <style>
+    :root {
+      --bg-ground: #100f0d;
+      --bg-panel: #171613;
+      --bg-card: #201e19;
+      --border: #332f27;
+      --text-main: #f5f3ef;
+      --text-muted: #a8a29e;
+      --dino-accent: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-ground);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--dino-accent); text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--dino-accent);
+    }
+    article h1 { font-size: 2.25rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.2; }
+    article h2 { font-size: 1.5rem; font-weight: 700; margin: 2rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    article h3 { font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
+    article p { margin-bottom: 1rem; color: var(--text-main); }
+    article ul, article ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+    article li { margin-bottom: 0.5rem; }
+    pre {
+      background: #000;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875rem;
+      color: #e5e7eb;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: var(--dino-accent);
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="../index.html" class="back-btn">← Voltar para Trex Docs</a>
+      <span style="font-size:0.85rem; color:var(--text-muted);">Versão 1.22.1</span>
+    </header>
+    <article>
+      <h1>Guia de Testes de API do Trex-Http-Client (`tx.*` / `pm.*`)</h1>
+<p>O <strong>Trex-Http-Client</strong> permite escrever scripts JavaScript de pós-resposta para validar contratos HTTP, campos do payload, tempos de resposta e extrair automaticamente valores para variáveis de ambiente reutilizáveis.</p>
+<p>O objeto nativo do Trex é <strong><code>tx</code></strong> (<code>tx.test</code>, <code>tx.expect</code>, <code>tx.response</code>, <code>tx.environment</code>). Por conveniência e compatibilidade direta com scripts migrados do Postman, o alias <strong><code>pm</code></strong> também é suportado de forma idêntica.</p>
+<p>---</p>
+<h2>1. Onde escrever os testes</h2>
+<p>Na aba da requisição ativa:</p>
+<li>Abra a sub-aba <strong>Testes</strong> (ao lado de Params, Headers, Auth, Body).</li>
+<li>Escreva seu código de validação JavaScript ou utilize os <strong>Snippets Rápidos</strong> na barra lateral direita.</li>
+<li>Clique em <strong>Enviar</strong>.</li>
+<li>Após o recebimento da resposta, o painel inferior exibirá a aba <strong>Testes (X/Y)</strong> com o resultado detalhado de cada teste e as variáveis atualizadas.</li>
+<p>---</p>
+<h2>2. APIs Globais Disponíveis no Script (`tx.*` e `pm.*`)</h2>
+<p>O objeto <code>tx</code> (ou <code>pm</code>) é injetado automaticamente e fornece o contexto seguro da execução.</p>
+<h3>2.1. `tx.test(name, fn)` (ou `pm.test`)</h3>
+<p>Registra e executa uma asserção de teste. Se um teste falhar ou lançar exceção, os demais continuam sendo executados normalmente.</p>
+<pre><code>tx.test(&quot;Status code é 200&quot;, () =&gt; {
+  tx.response.to.have.status(200);
+});</code></pre>
+<h3>2.2. `tx.response` (ou `pm.response`)</h3>
+<p>Objeto de inspeção da resposta HTTP recebida.</p>
+<li><code>tx.response.status</code>: Código numérico de status HTTP (ex: <code>200</code>, <code>404</code>).</li>
+<li><code>tx.response.statusText</code>: Mensagem de status HTTP (ex: <code>&quot;OK&quot;</code>).</li>
+<li><code>tx.response.responseTime</code>: Tempo total da requisição em milissegundos.</li>
+<li><code>tx.response.headers</code>: Objeto chave-valor com os headers da resposta.</li>
+<li><code>tx.response.text()</code>: Retorna o corpo da resposta em texto puro.</li>
+<li><code>tx.response.json()</code>: Faz o parse seguro do corpo para objeto ou lista JavaScript. Se não for JSON válido, lança erro explicativo.</li>
+<li><code>tx.response.to.have.status(code)</code>: Atalho fluente de asserção para verificar o status HTTP esperado.</li>
+<h3>2.3. `tx.expect(target)` (ou `pm.expect`)</h3>
+<p>Biblioteca de asserções fluentes no estilo BDD / Chai.</p>
+<p>Encadeamentos suportados:</p>
+<li><code>.to.equal(value)</code> / <code>.to.eql(value)</code>: Comparação de valor (inclui comparação estrutural profunda de objetos e arrays).</li>
+<li><code>.to.be.a(type)</code>: Validação de tipo (<code>&quot;string&quot;</code>, <code>&quot;number&quot;</code>, <code>&quot;boolean&quot;</code>, <code>&quot;object&quot;</code>, <code>&quot;array&quot;</code>, <code>&quot;null&quot;</code>, etc.).</li>
+<li><code>.to.be.true</code> / <code>.to.be.false</code>: Validação booleana.</li>
+<li><code>.to.be.empty</code>: Verifica se string, array ou objeto está vazio, ou se o valor é nulo/indefinido.</li>
+<li><code>.to.have.property(key, optionalValue?)</code>: Verifica se o objeto possui uma propriedade (e opcionalmente o valor correspondente).</li>
+<li><code>.to.have.lengthOf(length)</code>: Verifica o tamanho de strings ou arrays.</li>
+<li><code>.to.include(item)</code>: Verifica se a string contém uma substring ou se o array contém o item informado.</li>
+<li><code>.to.be.greaterThan(number)</code>: Verifica se o valor é estritamente maior que o esperado.</li>
+<li><code>.to.be.lessThan(number)</code>: Verifica se o valor é estritamente menor que o esperado.</li>
+<li><code>.to.be.atLeast(number)</code>: Verifica se o valor é maior ou igual ao esperado.</li>
+<li><code>.to.be.atMost(number)</code>: Verifica se o valor é menor ou igual ao esperado.</li>
+<li><code>.to.be.within(min, max)</code>: Verifica se o valor está dentro do intervalo fechado <code>[min, max]</code>.</li>
+<li><code>.not</code>: Inverte a condição de asserção (ex: <code>tx.expect(x).to.not.be.empty</code>).</li>
+<p>Além disso, é possível passar uma mensagem contextual de erro no <code>tx.expect(target, message)</code>:</p>
+<pre><code>tx.expect(post.userId, `userId do post ${index + 1}`).to.be.a(&quot;number&quot;);</code></pre>
+<h3>2.4. `tx.environment` (ou `pm.environment`)</h3>
+<p>Gerenciamento reativo de variáveis no ambiente atualmente selecionado.</p>
+<li><code>tx.environment.get(key)</code>: Lê o valor atual de uma variável do ambiente ativo.</li>
+<li><code>tx.environment.set(key, value)</code>: Define ou atualiza uma variável no ambiente ativo. A variável é persistida automaticamente e fica pronta para uso em tokens <code>{{chave}}</code> nas próximas requisições.</li>
+<p>---</p>
+<h2>3. Exemplos Práticos</h2>
+<h3>Validar Status e Tempo de Resposta</h3>
+<pre><code>tx.test(&quot;Status é 200 OK&quot;, () =&gt; {
+  tx.response.to.have.status(200);
+});
+
+tx.test(&quot;Tempo de resposta menor que 500ms&quot;, () =&gt; {
+  tx.expect(tx.response.responseTime).to.be.lessThan(500);
+});</code></pre>
+<h3>Validar Estrutura de Lista (Array) e Iteração Completa</h3>
+<pre><code>tx.test(&quot;Validação completa de lista de posts&quot;, () =&gt; {
+  const posts = tx.response.json();
+
+  tx.expect(posts).to.be.a(&quot;array&quot;);
+  tx.expect(posts).to.have.lengthOf(100);
+
+  posts.forEach((post, index) =&gt; {
+    tx.expect(post, `Post ${index + 1}`).to.have.property(&quot;userId&quot;);
+    tx.expect(post, `Post ${index + 1}`).to.have.property(&quot;id&quot;);
+    tx.expect(post.userId, `userId do post ${index + 1}`).to.be.within(1, 10);
+    tx.expect(post.id, `id do post ${index + 1}`).to.be.greaterThan(0);
+    tx.expect(post.title.trim(), `title do post ${index + 1}`).to.not.be.empty;
+  });
+});</code></pre>
+<h3>Extrair e Salvar Token de Autenticação para Próximas Requisições</h3>
+<pre><code>tx.test(&quot;Login efetuado e token extraído&quot;, () =&gt; {
+  tx.response.to.have.status(200);
+
+  const res = tx.response.json();
+  tx.expect(res.access_token).to.be.a(&quot;string&quot;);
+  tx.expect(res.access_token).to.not.be.empty;
+
+  tx.environment.set(&quot;token&quot;, res.access_token);
+  tx.environment.set(&quot;userId&quot;, String(res.user.id));
+});</code></pre>
+<p>Nas requisições seguintes, basta configurar:</p>
+<pre><code>Authorization: Bearer {{token}}
+URL: https://api.exemplo.com/users/{{userId}}</code></pre>
+<p>---</p>
+<h2>4. Segurança e Isolamento</h2>
+<li>A execução dos scripts ocorre em um sandbox estrito de escopo limitado.</li>
+<li>O acesso a globais perigosos da janela/DOM (<code>window</code>, <code>document</code>, <code>localStorage</code>, <code>fetch</code>, <code>XMLHttpRequest</code>, <code>eval</code>, etc.) é bloqueado.</li>
+<li>Laços e chamadas possuem proteção contra loops infinitos por limite de tempo de execução (timeout de 2000ms).</li>
+<li>Falhas em um bloco de teste individual não interrompem a execução dos demais testes do script.</li>
+    </article>
+  </div>
+</body>
+</html>

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/Trex-Http-Client/docs/">
+  <title>Trex HTTP Client — Documentação Técnica &amp; API</title>
+  <meta name="description" content="Documentação técnica, arquitetura e referência da API do Trex-Http-Client.">
+  <link rel="icon" type="image/png" href="../logos/Trex.png">
+  <style>
+    :root {
+      --bg-ground: #100f0d;
+      --bg-panel: #171613;
+      --bg-card: #201e19;
+      --border: #332f27;
+      --border-focus: #15803d;
+      --text-main: #f5f3ef;
+      --text-muted: #a8a29e;
+      --dino-accent: #22c55e;
+      --amber-accent: #f59e0b;
+      --magma-accent: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-ground);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+    header {
+      background: rgba(23, 22, 19, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand img { width: 32px; height: 32px; border-radius: 6px; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .badge-dino { background: rgba(34, 197, 94, 0.12); color: var(--dino-accent); border-color: rgba(34, 197, 94, 0.3); }
+    .badge-amber { background: rgba(245, 158, 11, 0.12); color: var(--amber-accent); border-color: rgba(245, 158, 11, 0.3); }
+    .badge-magma { background: rgba(239, 68, 68, 0.12); color: var(--magma-accent); border-color: rgba(239, 68, 68, 0.3); }
+    .nav-links { display: flex; align-items: center; gap: 1.5rem; font-size: 0.9rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--dino-accent); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--dino-accent); color: #052e16; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); }
+    .btn-secondary:hover { border-color: var(--dino-accent); }
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.08), transparent 70%);
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 2.75rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto 2rem;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .section-subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.75rem; }
+    .grid { display: grid; gap: 1.25rem; }
+    .grid-cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: rgba(34, 197, 94, 0.4); }
+    .guide-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+    .guide-card:hover {
+      border-color: var(--dino-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px -8px rgba(34, 197, 94, 0.15);
+    }
+    .ai-banner {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(245, 158, 11, 0.04));
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 2.5rem 0;
+    }
+    .code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      background: #000;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--dino-accent);
+    }
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 80px;
+      padding: 0.75rem 0.5rem;
+      background: var(--bg-ground);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .score-value { font-size: 1.75rem; font-weight: 900; line-height: 1; margin-bottom: 0.35rem; }
+    .score-label { font-size: 0.75rem; color: var(--text-muted); }
+    .diff-badge { font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.35rem; border-radius: 4px; margin-top: 0.25rem; }
+    .diff-pos { background: rgba(34, 197, 94, 0.15); color: var(--dino-accent); }
+    .diff-neg { background: rgba(239, 68, 68, 0.15); color: var(--magma-accent); }
+    .diff-neutral { background: rgba(168, 162, 158, 0.15); color: var(--text-muted); }
+    .pr-item {
+      padding: 1rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: border-color 0.15s ease;
+    }
+    .pr-item:hover { border-color: var(--dino-accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 0;
+      margin-top: 5rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">
+        <img src="../logos/Trex.png" alt="Trex HTTP Client">
+        <span>Trex Docs</span>
+        <span class="badge badge-dino">v1.22.1</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#modulos">Módulos</a>
+        <a href="#performance">Lighthouse & Performance</a>
+        <a href="#releases">Releases & PRs</a>
+        <a href="#guias">Guias</a>
+        <a href="#arquitetura">Arquitetura</a>
+        <a href="./api/index.html">API TypeDoc</a>
+        <a href="/Trex-Http-Client/" class="btn btn-primary">Abrir Trex App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div style="display:inline-flex; align-items:center; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; justify-content:center;">
+          <span class="badge badge-amber">Commit: 73beeff</span>
+          <span class="badge badge-dino">v1.22.1</span>
+          <span class="badge badge-dino">100% OOP & Strict TypeScript</span>
+        </div>
+        <h1>Documentação Técnica Inteligente</h1>
+        <p>Referência técnica de API, arquitetura Feature-Sliced / DDD, contratos, métricas Lighthouse e guias operacionais do Trex HTTP Client.</p>
+        <div class="hero-actions">
+          <a href="./api/index.html" class="btn btn-primary">
+            Explorar Referência da API (TypeDoc) ↗
+          </a>
+          <a href="#performance" class="btn btn-secondary">
+            Métricas de Qualidade & CI ↓
+          </a>
+          <a href="#releases" class="btn btn-secondary">
+            Histórico de Releases & PRs ↓
+          </a>
+          <a href="../../Trex-Http-Client/" class="btn btn-secondary">
+            Acessar Aplicação Web
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="ai-banner">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <span style="font-size:1.25rem;">🦖</span>
+            <span style="font-weight:700; font-size:1.05rem;">Resumo Contextual da Versão</span>
+          </div>
+          <span class="badge badge-dino">Documentação Oficial</span>
+        </div>
+        <p style="color:var(--text-main); font-size:1rem; margin-bottom:1.25rem;">Atualização recente: Merge pull request #54 from eusouanderson/refactor/lucide-icons</p>
+        <div class="grid grid-cols-2">
+          <div>
+            <div style="font-weight:700; font-size:0.875rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--dino-accent); margin-bottom:0.5rem;">Destaques Arquiteturais</div>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:0.5rem; font-size:0.9rem;">
+              <li class="flex items-start gap-2"><span class="text-dino-accent font-bold">›</span><span>Core HTTP: Cliente com interceptors, retries com backoff exponencial e suporte a streaming/json.</span></li>
+<li class="flex items-start gap-2"><span class="text-dino-accent font-bold">›</span><span>Segurança &amp; Segredos: Provedores NoAuth, Bearer, Basic, ApiKey, Custom e OAuth2 PKCE com mascaramento seguro.</span></li>
+<li class="flex items-start gap-2"><span class="text-dino-accent font-bold">›</span><span>Variáveis &amp; Scripts: VariableResolver hierárquico e executor de scripts pós-resposta com tx e pm.</span></li>
+<li class="flex items-start gap-2"><span class="text-dino-accent font-bold">›</span><span>Persistência Multi-Target: IndexedDB/Dexie para PWA com fallback em memória e schemas Zod.</span></li>
+<li class="flex items-start gap-2"><span class="text-dino-accent font-bold">›</span><span>Customização: Seletor tipográfico com 8 fontes empacotadas e temas dinâmicos em variáveis CSS.</span></li>
+            </ul>
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:0.875rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--amber-accent); margin-bottom:0.5rem;">Alterações Recentes</div>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:0.5rem; font-size:0.9rem;">
+              <li class="flex items-start gap-2"><span class="text-amber-accent font-bold">›</span><span>Merge pull request #54 from eusouanderson/refactor/lucide-icons</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <section id="modulos" style="margin-top:3rem;">
+        <h2 class="section-title">Módulos Centrais do Trex</h2>
+        <p class="section-subtitle">Arquitetura estritamente desacoplada entre regras puras agnósticas (core) e componentes de domínio (features).</p>
+        <div class="grid grid-cols-3">
+          <div class="card">
+            <span class="code-pill">src/core/http</span>
+            <h3 style="font-size:1.15rem; font-weight:700; margin:0.75rem 0 0.5rem;">Core HTTP Client</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Cliente HTTP resiliente com suporte a timeouts, cancelamento com AbortController, interceptors, retries idempotentes com backoff exponencial e validação Zod.</p>
+            <div style="margin-top:1rem;">
+              <a href="./api/modules/core_http.html" style="color:var(--dino-accent); font-weight:600; font-size:0.85rem;">Ver símbolos da API →</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="code-pill">src/core/security</span>
+            <h3 style="font-size:1.15rem; font-weight:700; margin:0.75rem 0 0.5rem;">Segurança & Segredos</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Provedores OOP de autenticação (OAuth2 com PKCE S256, Bearer, Basic Auth, ApiKey) e SecretsMaskerService para mascaramento automático de credenciais.</p>
+            <div style="margin-top:1rem;">
+              <a href="./api/modules/core_security.html" style="color:var(--dino-accent); font-weight:600; font-size:0.85rem;">Ver símbolos da API →</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="code-pill">src/core/variables</span>
+            <h3 style="font-size:1.15rem; font-weight:700; margin:0.75rem 0 0.5rem;">Variáveis & Interpolação</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">VariableResolverService com resolução hierárquica, interpolação em cascata ({{variavel}}) e prevenção ativa contra dependências cíclicas.</p>
+            <div style="margin-top:1rem;">
+              <a href="./api/modules/core_variables.html" style="color:var(--dino-accent); font-weight:600; font-size:0.85rem;">Ver símbolos da API →</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="code-pill">src/core/scripts</span>
+            <h3 style="font-size:1.15rem; font-weight:700; margin:0.75rem 0 0.5rem;">Scripts de Teste (tx / pm)</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Sandbox seguro para execução de asserções em JavaScript pós-resposta, com compatibilidade Postman (pm) e namespace nativo Trex (tx).</p>
+            <div style="margin-top:1rem;">
+              <a href="./api/modules/core_scripts.html" style="color:var(--dino-accent); font-weight:600; font-size:0.85rem;">Ver símbolos da API →</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="code-pill">src/core/storage</span>
+            <h3 style="font-size:1.15rem; font-weight:700; margin:0.75rem 0 0.5rem;">Persistência Multi-Target</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Abstração agnóstica de banco de dados com Dexie / IndexedDB no PWA, suporte a migrações idempotentes e fallback transparente em memória.</p>
+            <div style="margin-top:1rem;">
+              <a href="./api/modules/core_storage.html" style="color:var(--dino-accent); font-weight:600; font-size:0.85rem;">Ver símbolos da API →</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="code-pill">src/features/collections</span>
+            <h3 style="font-size:1.15rem; font-weight:700; margin:0.75rem 0 0.5rem;">Coleções & Runner</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Árvore hierárquica com drag-and-drop, exportação JSON, menu de contexto e CollectionRunnerService para execução em lote de requisições.</p>
+            <div style="margin-top:1rem;">
+              <a href="./api/modules/features_collections.html" style="color:var(--dino-accent); font-weight:600; font-size:0.85rem;">Ver símbolos da API →</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="code-pill">src/features/environments</span>
+            <h3 style="font-size:1.15rem; font-weight:700; margin:0.75rem 0 0.5rem;">Ambientes & Variáveis</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Gerenciamento de variáveis em múltiplos escopos, resolução dinâmica de segredos e EnvironmentService orientado a objetos.</p>
+            <div style="margin-top:1rem;">
+              <a href="./api/modules/features_environments.html" style="color:var(--dino-accent); font-weight:600; font-size:0.85rem;">Ver símbolos da API →</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="code-pill">src/features/request</span>
+            <h3 style="font-size:1.15rem; font-weight:700; margin:0.75rem 0 0.5rem;">Request Builder & Auth</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Construtor modular de requisições, headers, query params, editores de autorização e execução com RequestRunnerService.</p>
+            <div style="margin-top:1rem;">
+              <a href="./api/modules/features_request.html" style="color:var(--dino-accent); font-weight:600; font-size:0.85rem;">Ver símbolos da API →</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="code-pill">src/features/settings</span>
+            <h3 style="font-size:1.15rem; font-weight:700; margin:0.75rem 0 0.5rem;">Configurações & Temas</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Gerenciamento de timeouts, retries, densidade compacta/confortável, painéis separados e temas dinâmicos via SettingsService.</p>
+            <div style="margin-top:1rem;">
+              <a href="./api/modules/features_settings.html" style="color:var(--dino-accent); font-weight:600; font-size:0.85rem;">Ver símbolos da API →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="performance" style="margin-top:4rem;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+          <div>
+            <h2 class="section-title">Engenharia de Performance & Lighthouse CI</h2>
+            <p class="section-subtitle" style="margin-bottom:0;">Auditoria automatizada das métricas de laboratório e orçamento de bundle a cada release oficial.</p>
+          </div>
+          <a href="./guides/performance-strategy-guide.html" style="color:var(--dino-accent); font-weight:700; font-size:0.9rem;">
+            Ver Estratégia de Performance Completa →
+          </a>
+        </div>
+
+        
+        <div style="background:rgba(245, 158, 11, 0.08); border:1px solid rgba(245, 158, 11, 0.3); border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.875rem; color:var(--amber-accent);">
+          <strong>Status da Auditoria:</strong> Pendente — Auditoria da versão atual pendente. Exibindo última auditoria válida da versão 1.13.0 (2026-10-21T23:30:00.000Z).
+        </div>
+      
+
+        <div class="grid grid-cols-2" style="margin-bottom:1.25rem;">
+          <div class="card" style="border-left:4px solid var(--dino-accent);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+              <span style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted);">Índices de Auditoria Lighthouse (vs v1.22.0)</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);">21/10/2026</span>
+            </div>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <div class="score-box">
+                <span class="score-value" style="color:var(--dino-accent);">100</span>
+                <span class="score-label">Performance</span>
+                <span class="diff-badge diff-neutral">0</span>
+              </div>
+              <div class="score-box">
+                <span class="score-value" style="color:var(--dino-accent);">85</span>
+                <span class="score-label">Acessibilidade</span>
+                <span class="diff-badge diff-neutral">0</span>
+              </div>
+              <div class="score-box">
+                <span class="score-value" style="color:var(--dino-accent);">100</span>
+                <span class="score-label">Boas Práticas</span>
+                <span class="diff-badge diff-neutral">0</span>
+              </div>
+              <div class="score-box">
+                <span class="score-value" style="color:var(--dino-accent);">100</span>
+                <span class="score-label">SEO</span>
+                <span class="diff-badge diff-neutral">0</span>
+              </div>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.75rem;">
+              Metas de referência: 100 pontos em cada categoria. Resultados medidos em laboratório com preset Desktop.
+            </div>
+          </div>
+
+          <div class="card" style="border-left:4px solid var(--amber-accent);">
+            <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.75rem;">Métricas de Laboratório & Orçamento de Bundle</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+              <div style="padding:0.6rem; background:var(--bg-ground); border-radius:8px; border:1px solid var(--border);">
+                <div style="font-size:0.7rem; color:var(--text-muted);">First Contentful Paint (FCP)</div>
+                <div style="font-size:1.15rem; font-weight:800; color:var(--dino-accent);">0.5 s <span style="font-size:0.7rem; font-weight:normal; color:var(--text-muted);">(Meta: &le; 0.5s)</span></div>
+              </div>
+              <div style="padding:0.6rem; background:var(--bg-ground); border-radius:8px; border:1px solid var(--border);">
+                <div style="font-size:0.7rem; color:var(--text-muted);">Largest Contentful Paint (LCP)</div>
+                <div style="font-size:1.15rem; font-weight:800; color:var(--dino-accent);">0.7 s <span style="font-size:0.7rem; font-weight:normal; color:var(--text-muted);">(Meta: &lt; 2.5s)</span></div>
+              </div>
+              <div style="padding:0.6rem; background:var(--bg-ground); border-radius:8px; border:1px solid var(--border);">
+                <div style="font-size:0.7rem; color:var(--text-muted);">Cumulative Layout Shift (CLS)</div>
+                <div style="font-size:1.15rem; font-weight:800; color:var(--dino-accent);">0 <span style="font-size:0.7rem; font-weight:normal; color:var(--text-muted);">(Meta: 0)</span></div>
+              </div>
+              <div style="padding:0.6rem; background:var(--bg-ground); border-radius:8px; border:1px solid var(--border);">
+                <div style="font-size:0.7rem; color:var(--text-muted);">JS Inicial Gzip / Limite</div>
+                <div style="font-size:1.15rem; font-weight:800; color:var(--dino-accent);">N/A kB <span style="font-size:0.7rem; font-weight:normal; color:var(--text-muted);">/ 322.3 kB</span></div>
+                <div style="font-size:0.75rem; font-weight:700; margin-top:0.25rem;" class="text-amber-accent">Verificação Pendente</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    
+
+      
+      <section id="releases" style="margin-top:4rem;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+          <div>
+            <h2 class="section-title">Histórico de Releases & Pull Requests</h2>
+            <p class="section-subtitle" style="margin-bottom:0;">Registro rastreável e auditável de cada PR incorporada e evolução histórica das releases do Trex.</p>
+          </div>
+          <a href="../CHANGELOG.md" style="color:var(--dino-accent); font-weight:700; font-size:0.9rem;">
+            Ver Changelog Completo →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-2" style="gap:1.5rem;">
+          <div>
+            <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:1rem; color:var(--text-main);">Pull Requests Incorporadas Recentemente</h3>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/54" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #54 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.22.1</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">30/11/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">refactor(ui): padronizar ícones da aplicação com lucide-vue-next</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: refactor(ui): padronizar ícones da aplicação com lucide-vue-next</div>
+            </div>
+          
+
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/53" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #53 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.22.0</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">30/11/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">feat(environments): importar e exportar environments do Postman e Trex</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: feat(environments): importar e exportar environments do Postman e Trex</div>
+            </div>
+          
+
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/51" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #51 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.22.0</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">16/11/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">chore(deps): bump basic-ftp from 6.2.3 to 6.2.6</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: chore(deps): bump basic-ftp from 6.2.3 to 6.2.6</div>
+            </div>
+          
+
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/50" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #50 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.22.0</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">12/11/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">chore(deps): bump follow-redirects from 1.16.1 to 1.16.2</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: chore(deps): bump follow-redirects from 1.16.1 to 1.16.2</div>
+            </div>
+          
+
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/49" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #49 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.22.0</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">30/10/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">feat(e2e): implementar suite completa de testes ponta a ponta com playwright e page objects</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: feat(e2e): implementar suite completa de testes ponta a ponta com playwright e page objects</div>
+            </div>
+          
+
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/48" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #48 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.22.0</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">29/10/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">fix(security): atualizar vite e configurar overrides para mitigar vulnerabilidades do dependabot</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: fix(security): atualizar vite e configurar overrides para mitigar vulnerabilidades do dependabot</div>
+            </div>
+          
+
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/47" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #47 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.22.0</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">28/10/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">feat(response): implementar comparador de diff de respostas e alternancia de paineis</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: feat(response): implementar comparador de diff de respostas e alternancia de paineis</div>
+            </div>
+          
+
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/46" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #46 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.22.0</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">28/10/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">feat(endpoints): adicionar endpoints proprios de demonstracao e isolamento de resposta por aba</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: feat(endpoints): adicionar endpoints proprios de demonstracao e isolamento de resposta por aba</div>
+            </div>
+          
+
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/45" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #45 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.18.0</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">28/10/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">feat(settings): adicionar feedback de issues e ajustar dimensionamento da busca de atalhos</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: feat(settings): adicionar feedback de issues e ajustar dimensionamento da busca de atalhos</div>
+            </div>
+          
+
+            <div class="pr-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <a href="https://github.com/eusouanderson/Trex-Http-Client/pull/44" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--dino-accent); font-size:0.95rem;">
+                    PR #44 ↗
+                  </a>
+                  <span class="badge badge-amber">v1.18.0</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">28/10/2026 • Anderson</span>
+              </div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main);">feat(request): implementar validacao preventiva e fallback de erros de requisicao</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); line-height:1.4;">Atualização recente: feat(request): implementar validacao preventiva e fallback de erros de requisicao</div>
+            </div>
+          
+            </div>
+          </div>
+
+          <div>
+            <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:1rem; color:var(--text-main);">Evolução Histórica das Releases</h3>
+            <div style="display:flex; flex-direction:column; gap:0.5rem;">
+              
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0.75rem; background:var(--bg-panel); border:1px solid var(--border); border-radius:6px;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span style="font-weight:700; color:var(--dino-accent);">v1.22.1</span>
+                <span class="badge badge-amber">73beeff</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">
+                Perf: 100 | 
+                0 kB gzip • 30/11/2026
+              </div>
+            </div>
+          
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0.75rem; background:var(--bg-panel); border:1px solid var(--border); border-radius:6px;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span style="font-weight:700; color:var(--dino-accent);">v1.22.0</span>
+                <span class="badge badge-amber">2c543b8</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">
+                Perf: 100 | 
+                0 kB gzip • 30/11/2026
+              </div>
+            </div>
+          
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0.75rem; background:var(--bg-panel); border:1px solid var(--border); border-radius:6px;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span style="font-weight:700; color:var(--dino-accent);">v1.18.0</span>
+                <span class="badge badge-amber">d5e026b</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">
+                Perf: 100 | 
+                308 kB gzip • 28/10/2026
+              </div>
+            </div>
+          
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0.75rem; background:var(--bg-panel); border:1px solid var(--border); border-radius:6px;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span style="font-weight:700; color:var(--dino-accent);">v1.14.0</span>
+                <span class="badge badge-amber">efb2d13</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">
+                Perf: 100 | 
+                0 kB gzip • 21/10/2026
+              </div>
+            </div>
+          
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0.75rem; background:var(--bg-panel); border:1px solid var(--border); border-radius:6px;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span style="font-weight:700; color:var(--dino-accent);">v1.13.0</span>
+                <span class="badge badge-amber">84788b8</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">
+                Perf: 100 | 
+                275 kB gzip • 21/10/2026
+              </div>
+            </div>
+          
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0.75rem; background:var(--bg-panel); border:1px solid var(--border); border-radius:6px;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span style="font-weight:700; color:var(--dino-accent);">v1.12.0</span>
+                <span class="badge badge-amber">1053120</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">
+                Perf: 100 | 
+                274 kB gzip • 19/10/2026
+              </div>
+            </div>
+          
+            </div>
+          </div>
+        </div>
+      </section>
+    
+
+      <section id="guias" style="margin-top:4rem;">
+        <h2 class="section-title">Guias Práticos & Manuais</h2>
+        <p class="section-subtitle">Instruções passo a passo sobre os fluxos operacionais e recursos avançados do Trex-Http-Client.</p>
+        <div class="grid grid-cols-2">
+          
+        <a href="./guides/test-scripts-guide.html" class="guide-card">
+          <div class="text-xs uppercase tracking-wider text-dino-accent font-semibold mb-1">Guia Técnico</div>
+          <h3 class="text-lg font-bold text-bone-main mb-2">Guia de Scripts de Testes (tx.* / pm.*)</h3>
+          <p class="text-sm text-bone-muted">Aprenda a criar validações pós-resposta, asserções de status, headers e extração automática de variáveis de ambiente.</p>
+          <div class="mt-4 text-xs font-semibold text-dino-accent inline-flex items-center gap-1">
+            Ler guia completo <span>→</span>
+          </div>
+        </a>
+      
+
+        <a href="./guides/architecture-guide.html" class="guide-card">
+          <div class="text-xs uppercase tracking-wider text-dino-accent font-semibold mb-1">Guia Técnico</div>
+          <h3 class="text-lg font-bold text-bone-main mb-2">Manual de Arquitetura do Sistema</h3>
+          <p class="text-sm text-bone-muted">Separação em Feature-Sliced Design, Domain-Driven Design, 100% OOP e padrão de adaptadores reativos no Vue 3.</p>
+          <div class="mt-4 text-xs font-semibold text-dino-accent inline-flex items-center gap-1">
+            Ler guia completo <span>→</span>
+          </div>
+        </a>
+      
+
+        <a href="./guides/performance-strategy-guide.html" class="guide-card">
+          <div class="text-xs uppercase tracking-wider text-dino-accent font-semibold mb-1">Guia Técnico</div>
+          <h3 class="text-lg font-bold text-bone-main mb-2">Guia de Performance Engineering &amp; Lighthouse CI</h3>
+          <p class="text-sm text-bone-muted">Auditoria contínua de performance, acessibilidade 100%, Core Web Vitals, orçamentos de bundle e relatórios no CI/CD.</p>
+          <div class="mt-4 text-xs font-semibold text-dino-accent inline-flex items-center gap-1">
+            Ler guia completo <span>→</span>
+          </div>
+        </a>
+      
+
+        <a href="./guides/keyboard-shortcuts-guide.html" class="guide-card">
+          <div class="text-xs uppercase tracking-wider text-dino-accent font-semibold mb-1">Guia Técnico</div>
+          <h3 class="text-lg font-bold text-bone-main mb-2">Manual de Atalhos de Teclado &amp; Paleta de Comandos</h3>
+          <p class="text-sm text-bone-muted">Catálogo de atalhos globais, paleta de comandos pesquisável, detecção de conflitos e personalização com persistência offline.</p>
+          <div class="mt-4 text-xs font-semibold text-dino-accent inline-flex items-center gap-1">
+            Ler guia completo <span>→</span>
+          </div>
+        </a>
+      
+
+        <a href="./guides/demo-endpoints-guide.html" class="guide-card">
+          <div class="text-xs uppercase tracking-wider text-dino-accent font-semibold mb-1">Guia Técnico</div>
+          <h3 class="text-lg font-bold text-bone-main mb-2">Guia de Endpoints Próprios &amp; Demonstrações HTTP</h3>
+          <p class="text-sm text-bone-muted">Documentação dos endpoints integrados do Trex (GET, POST, PUT, DELETE, Auth Bearer/Basic/ApiKey, simulação de erros e atraso).</p>
+          <div class="mt-4 text-xs font-semibold text-dino-accent inline-flex items-center gap-1">
+            Ler guia completo <span>→</span>
+          </div>
+        </a>
+      
+
+        <a href="./guides/future-features-roadmap.html" class="guide-card">
+          <div class="text-xs uppercase tracking-wider text-dino-accent font-semibold mb-1">Guia Técnico</div>
+          <h3 class="text-lg font-bold text-bone-main mb-2">Roadmap de Features Futuras</h3>
+          <p class="text-sm text-bone-muted">Planejamento e especificação das próximas funcionalidades: Histórico de Requisições, Gerador de Snippets, Importador cURL e Preview HTML.</p>
+          <div class="mt-4 text-xs font-semibold text-dino-accent inline-flex items-center gap-1">
+            Ler guia completo <span>→</span>
+          </div>
+        </a>
+      
+        </div>
+      </section>
+
+      <section id="arquitetura" style="margin-top:4rem;">
+        <h2 class="section-title">Diretrizes de Arquitetura</h2>
+        <p class="section-subtitle">Padrões rígidos estabelecidos para manutenção de longo prazo e 100% de cobertura de testes.</p>
+        <div class="card">
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:1rem; font-size:0.95rem;">
+            <li class="flex items-start gap-3">
+              <span class="text-dino-accent font-bold" style="color:var(--dino-accent);">✓</span>
+              <div>
+                <strong>100% Orientado a Objetos (OOP):</strong> Toda lógica de negócio, infraestrutura, serviços e entidades são modeladas como Classes com injeção de dependência.
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-dino-accent font-bold" style="color:var(--dino-accent);">✓</span>
+              <div>
+                <strong>Composables como Adaptadores Reativos:</strong> Os composables do Vue atuam exclusivamente como pontes entre os estados reativos da UI e os serviços OOP.
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-dino-accent font-bold" style="color:var(--dino-accent);">✓</span>
+              <div>
+                <strong>TypeScript Estrito sem Any:</strong> Todos os tipos e contratos declarados formalmente em interfaces isoladas por domínio.
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-dino-accent font-bold" style="color:var(--dino-accent);">✓</span>
+              <div>
+                <strong>100% de Cobertura de Testes:</strong> TDD como metodologia com garantia estrita de cobertura total em Statements, Branches, Functions e Lines.
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p style="margin-bottom:0.5rem;"><strong>Trex HTTP Client</strong> — Criado por Anderson Rodrigues da Silva</p>
+      <p style="color:var(--text-muted); font-size:0.8rem;">Contribuidores: Lucas Jorge Rosa Silva & Marcos Roberto de Sousa Kimura • Licença MIT</p>
+      <p style="color:#666; font-size:0.75rem; margin-top:0.75rem;">Documentação gerada automaticamente via TypeDoc e Groq AI no pipeline do GitHub Actions.</p>
+    </div>
+  </footer>
+</body>
+</html>

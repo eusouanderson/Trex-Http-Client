@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/Trex-Http-Client/docs/">
+  <title>Guia de Endpoints Próprios &amp; Demonstrações HTTP — Trex Docs</title>
+  <link rel="icon" type="image/png" href="../../logos/Trex.png">
+  <style>
+    :root {
+      --bg-ground: #100f0d;
+      --bg-panel: #171613;
+      --bg-card: #201e19;
+      --border: #332f27;
+      --text-main: #f5f3ef;
+      --text-muted: #a8a29e;
+      --dino-accent: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-ground);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--dino-accent); text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--dino-accent);
+    }
+    article h1 { font-size: 2.25rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.2; }
+    article h2 { font-size: 1.5rem; font-weight: 700; margin: 2rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    article h3 { font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
+    article p { margin-bottom: 1rem; color: var(--text-main); }
+    article ul, article ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+    article li { margin-bottom: 0.5rem; }
+    pre {
+      background: #000;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875rem;
+      color: #e5e7eb;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: var(--dino-accent);
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="../index.html" class="back-btn">← Voltar para Trex Docs</a>
+      <span style="font-size:0.85rem; color:var(--text-muted);">Versão 1.22.1</span>
+    </header>
+    <article>
+      <h1>Guia de Endpoints Próprios &amp; Demonstrações HTTP — Trex HTTP Client</h1>
+<p>O Trex HTTP Client conta com sua própria suíte de <strong>Endpoints de Demonstração e Testes</strong>, hospedados e acessíveis diretamente sob o domínio oficial do projeto no GitHub Pages (<code>https://eusouanderson.github.io/Trex-Http-Client/</code>).</p>
+<p>Essa camada elimina a dependência de serviços externos de terceiros (como JSONPlaceholder), fornecendo um catálogo temático jurássico pré-histórico com total previsibilidade, suporte a cenários completos de autenticação, simulação de erros e respostas estruturadas para testes de automação e scripts <code>tx.*</code> / <code>pm.*</code>.</p>
+<p>---</p>
+<h2>1. Visão Geral dos Endpoints</h2>
+<p>| Método | Caminho no GitHub Pages | Finalidade | Status Retornado |</p>
+<p>| :---: | :--- | :--- | :---: |</p>
+<p>| <code>GET</code> | <code>/get</code> (ou <code>/api/dinosaurs</code>) | Catálogo paleontológico com filtros, busca e paginação | <code>200 OK</code> |</p>
+<p>| <code>POST</code> | <code>/post</code> | Cadastro e inclusão de novos espécimes fósseis no acervo | <code>201 Created</code> |</p>
+<p>| <code>PUT</code> | <code>/put</code> | Atualização de registros de fósseis e dados taxonômicos | <code>200 OK</code> |</p>
+<p>| <code>DELETE</code> | <code>/delete</code> | Remoção de registros do acervo paleontológico | <code>200 OK</code> |</p>
+<p>| <code>GET</code> | <code>/auth/bearer</code> | Validação de autenticação via Token Bearer | <code>200 OK</code> / <code>401 Unauthorized</code> |</p>
+<p>| <code>GET</code> | <code>/auth/basic</code> | Validação de autenticação via usuário e senha Basic Auth | <code>200 OK</code> / <code>401 Unauthorized</code> |</p>
+<p>| <code>GET</code> | <code>/auth/api-key</code> | Validação de chave de acesso via header <code>X-API-Key</code> ou parâmetro <code>api_key</code> | <code>200 OK</code> / <code>403 Forbidden</code> |</p>
+<p>| <code>GET</code> | <code>/status/:code</code> | Simulação dinâmica de qualquer código de status HTTP (ex: 404, 500) | <code>HTTP :code</code> |</p>
+<p>| <code>GET</code> | <code>/delay/:ms</code> | Simulação controlada de latência de rede (até 5000ms) | <code>200 OK</code> |</p>
+<p>---</p>
+<h2>2. Detalhamento dos Endpoints</h2>
+<h3>2.1. `GET /get` — Consulta ao Acervo de Dinossauros</h3>
+<p>Retorna o acervo fóssil cadastrado no Trex com metadados de requisição espelhados no objeto <code>echo</code>.</p>
+<li><strong>URL:</strong> <code>https://eusouanderson.github.io/Trex-Http-Client/get</code></li>
+<li><strong>Parâmetros de Query Suportados:</strong></li>
+<li><code>diet</code>: Filtra por dieta (<code>Carnívoro</code>, <code>Herbívoro</code>, <code>Onívoro</code>).</li>
+<li><code>period</code>: Filtra por período geológico (ex: <code>Cretáceo</code>, <code>Jurássico</code>).</li>
+<li><code>search</code>: Busca textual por nome, período, localização fóssil ou periculosidade.</li>
+<li><code>limit</code>: Limita a quantidade de espécimes retornados.</li>
+<li><code>offset</code>: Deslocamento inicial para paginação.</li>
+<p>#### Exemplo de Resposta (HTTP 200 OK):</p>
+<pre><code>{
+  &quot;message&quot;: &quot;🦖 Acervo Paleontológico Trex HTTP Client&quot;,
+  &quot;total&quot;: 6,
+  &quot;count&quot;: 2,
+  &quot;dinosaurs&quot;: [
+    {
+      &quot;id&quot;: &quot;dino-1&quot;,
+      &quot;name&quot;: &quot;Tyrannosaurus Rex&quot;,
+      &quot;period&quot;: &quot;Cretáceo Superior&quot;,
+      &quot;diet&quot;: &quot;Carnívoro&quot;,
+      &quot;lengthMeters&quot;: 12.3,
+      &quot;weightKg&quot;: 8400,
+      &quot;fossilLocation&quot;: &quot;América do Norte&quot;,
+      &quot;dangerLevel&quot;: &quot;Extremo&quot;
+    },
+    {
+      &quot;id&quot;: &quot;dino-2&quot;,
+      &quot;name&quot;: &quot;Spinosaurus&quot;,
+      &quot;period&quot;: &quot;Cretáceo Superior&quot;,
+      &quot;diet&quot;: &quot;Carnívoro&quot;,
+      &quot;lengthMeters&quot;: 15.0,
+      &quot;weightKg&quot;: 7500,
+      &quot;fossilLocation&quot;: &quot;Norte da África&quot;,
+      &quot;dangerLevel&quot;: &quot;Extremo&quot;
+    }
+  ],
+  &quot;echo&quot;: {
+    &quot;url&quot;: &quot;https://eusouanderson.github.io/Trex-Http-Client/get?diet=Carnívoro&amp;limit=2&quot;,
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;params&quot;: {
+      &quot;diet&quot;: &quot;Carnívoro&quot;,
+      &quot;limit&quot;: &quot;2&quot;
+    },
+    &quot;headers&quot;: {
+      &quot;accept&quot;: &quot;application/json&quot;
+    }
+  },
+  &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+}</code></pre>
+<p>---</p>
+<h3>2.2. `POST /post` — Registro de Novo Espécime</h3>
+<p>Cria um novo fóssil no acervo gerando identificador único <code>dino-*</code> e retornando status <code>201 Created</code>.</p>
+<li><strong>URL:</strong> <code>https://eusouanderson.github.io/Trex-Http-Client/post</code></li>
+<li><strong>Headers Recomendados:</strong> <code>Content-Type: application/json</code></li>
+<li><strong>Exemplo de Body:</strong></li>
+<pre><code>{
+  &quot;name&quot;: &quot;Spinosaurus Aegyptiacus&quot;,
+  &quot;period&quot;: &quot;Cretáceo&quot;,
+  &quot;diet&quot;: &quot;Carnívoro&quot;,
+  &quot;lengthMeters&quot;: 15.2,
+  &quot;weightKg&quot;: 7600,
+  &quot;fossilLocation&quot;: &quot;Egito&quot;,
+  &quot;dangerLevel&quot;: &quot;Extremo&quot;
+}</code></pre>
+<p>#### Exemplo de Resposta (HTTP 201 Created):</p>
+<pre><code>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Espécime fóssil registrado com sucesso no acervo do Trex&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;dino-1730148300000-abcd&quot;,
+    &quot;name&quot;: &quot;Spinosaurus Aegyptiacus&quot;,
+    &quot;period&quot;: &quot;Cretáceo&quot;,
+    &quot;diet&quot;: &quot;Carnívoro&quot;,
+    &quot;lengthMeters&quot;: 15.2,
+    &quot;weightKg&quot;: 7600,
+    &quot;fossilLocation&quot;: &quot;Egito&quot;,
+    &quot;dangerLevel&quot;: &quot;Extremo&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+}</code></pre>
+<p>---</p>
+<h3>2.3. `PUT /put` — Atualização de Espécime Fóssil</h3>
+<p>Atualiza as propriedades taxonômicas de um espécime identificado pelo campo <code>id</code> ou query <code>?id=dino-1</code>.</p>
+<li><strong>URL:</strong> <code>https://eusouanderson.github.io/Trex-Http-Client/put</code></li>
+<li><strong>Exemplo de Body:</strong></li>
+<pre><code>{
+  &quot;id&quot;: &quot;dino-1&quot;,
+  &quot;weightKg&quot;: 8900,
+  &quot;fossilLocation&quot;: &quot;Hell Creek Formation, Montana, EUA&quot;
+}</code></pre>
+<p>#### Exemplo de Resposta (HTTP 200 OK):</p>
+<pre><code>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Espécime fóssil atualizado com sucesso no acervo do Trex&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;dino-1&quot;,
+    &quot;name&quot;: &quot;Tyrannosaurus Rex&quot;,
+    &quot;period&quot;: &quot;Cretáceo Superior&quot;,
+    &quot;diet&quot;: &quot;Carnívoro&quot;,
+    &quot;lengthMeters&quot;: 12.3,
+    &quot;weightKg&quot;: 8900,
+    &quot;fossilLocation&quot;: &quot;Hell Creek Formation, Montana, EUA&quot;,
+    &quot;dangerLevel&quot;: &quot;Extremo&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+}</code></pre>
+<p>---</p>
+<h3>2.4. `DELETE /delete` — Exclusão de Registro</h3>
+<p>Simula a baixa de um espécime no acervo.</p>
+<li><strong>URL:</strong> <code>https://eusouanderson.github.io/Trex-Http-Client/delete?id=dino-2</code></li>
+<li><strong>Exemplo de Resposta (HTTP 200 OK):</strong></li>
+<pre><code>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Registro de espécime fóssil removido do acervo com sucesso&quot;,
+  &quot;echo&quot;: {
+    &quot;url&quot;: &quot;https://eusouanderson.github.io/Trex-Http-Client/delete?id=dino-2&quot;,
+    &quot;method&quot;: &quot;DELETE&quot;,
+    &quot;params&quot;: {
+      &quot;id&quot;: &quot;dino-2&quot;
+    }
+  },
+  &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+}</code></pre>
+<p>---</p>
+<h3>2.5. Cenários de Autenticação</h3>
+<p>#### A. Bearer Token (<code>GET /auth/bearer</code>)</p>
+<li><strong>Autenticado com Sucesso (HTTP 200 OK):</strong></li>
+<li><strong>Header:</strong> <code>Authorization: Bearer seu_token_aqui</code></li>
+<li><strong>Resposta:</strong></li>
+<pre><code>    {
+      &quot;authenticated&quot;: true,
+      &quot;authType&quot;: &quot;bearer&quot;,
+      &quot;user&quot;: &quot;Paleontologista Chefe&quot;,
+      &quot;tokenMasked&quot;: &quot;seu_***ui&quot;,
+      &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+    }</code></pre>
+<li><strong>Sem Token ou Inválido (HTTP 401 Unauthorized):</strong></li>
+<li><strong>Resposta:</strong></li>
+<pre><code>    {
+      &quot;authenticated&quot;: false,
+      &quot;authType&quot;: &quot;bearer&quot;,
+      &quot;error&quot;: &quot;Não autorizado: Token Bearer ausente ou inválido&quot;,
+      &quot;requiredHeader&quot;: &quot;Authorization: Bearer &lt;seu_token&gt;&quot;,
+      &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+    }</code></pre>
+<p>#### B. Basic Auth (<code>GET /auth/basic</code>)</p>
+<li><strong>Autenticado com Sucesso (HTTP 200 OK):</strong></li>
+<li><strong>Header:</strong> <code>Authorization: Basic &lt;base64(usuario:senha)&gt;</code></li>
+<li><strong>Resposta:</strong></li>
+<pre><code>    {
+      &quot;authenticated&quot;: true,
+      &quot;authType&quot;: &quot;basic&quot;,
+      &quot;user&quot;: &quot;usuario&quot;,
+      &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+    }</code></pre>
+<li><strong>Credenciais Ausentes (HTTP 401 Unauthorized):</strong></li>
+<li><strong>Resposta:</strong></li>
+<pre><code>    {
+      &quot;authenticated&quot;: false,
+      &quot;authType&quot;: &quot;basic&quot;,
+      &quot;error&quot;: &quot;Não autorizado: Credenciais Basic Auth ausentes ou inválidas&quot;,
+      &quot;requiredHeader&quot;: &quot;Authorization: Basic &lt;base64&gt;&quot;,
+      &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+    }</code></pre>
+<p>#### C. API Key (<code>GET /auth/api-key</code>)</p>
+<li><strong>Autenticado com Sucesso (HTTP 200 OK):</strong></li>
+<li><strong>Header:</strong> <code>X-API-Key: chave_secreta_trex</code> (ou query parameter <code>?api_key=chave_secreta_trex</code>)</li>
+<li><strong>Resposta:</strong></li>
+<pre><code>    {
+      &quot;authenticated&quot;: true,
+      &quot;authType&quot;: &quot;api-key&quot;,
+      &quot;user&quot;: &quot;Acesso Autorizado via Chave&quot;,
+      &quot;apiKeyMasked&quot;: &quot;ch***ex&quot;,
+      &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+    }</code></pre>
+<li><strong>Chave Ausente (HTTP 403 Forbidden):</strong></li>
+<li><strong>Resposta:</strong></li>
+<pre><code>    {
+      &quot;authenticated&quot;: false,
+      &quot;authType&quot;: &quot;api-key&quot;,
+      &quot;error&quot;: &quot;Acesso Proibido: Chave de API ausente ou inválida&quot;,
+      &quot;requiredHeader&quot;: &quot;X-API-Key&quot;,
+      &quot;timestamp&quot;: &quot;2026-10-28T20:45:00.000Z&quot;
+    }</code></pre>
+<p>---</p>
+<h3>2.6. Simulação de Status e Latência</h3>
+<li><strong><code>/status/:code</code> (ex: <code>/status/404</code>, <code>/status/500</code>, <code>/status/418</code>):</strong></li>
+<li>Retorna exatamente o status HTTP informado na URL acompanhado de mensagem descritiva formatada em JSON.</li>
+<li><strong><code>/delay/:ms</code> (ex: <code>/delay/800</code>):</strong></li>
+<li>Retorna status <code>200 OK</code> após aguardar propositalmente o tempo em milissegundos solicitado, ideal para validar estados de loading, spinners de interface e cancelamentos de requisição.</li>
+<p>---</p>
+<h2>3. Automação e Validação via Test Scripts (`tx.*` / `pm.*`)</h2>
+<p>Os endpoints foram projetados para serem validados diretamente pelo executor de testes pós-resposta do Trex:</p>
+<pre><code>tx.test(&quot;Status code é 200 OK&quot;, () =&gt; {
+  tx.expect(tx.response.status).toBe(200);
+});
+
+tx.test(&quot;Lista de dinossauros é retornada com dados válidos&quot;, () =&gt; {
+  const json = tx.response.json();
+  tx.expect(json.dinosaurs.length).toBeGreaterThan(0);
+  tx.expect(json.dinosaurs[0].name).toBe(&quot;Tyrannosaurus Rex&quot;);
+});
+
+tx.test(&quot;Header x-powered-by é do motor do Trex&quot;, () =&gt; {
+  tx.expect(tx.response.headers[&quot;x-powered-by&quot;]).toBe(&quot;Trex HTTP Client Engine&quot;);
+});</code></pre>
+<p>---</p>
+<h2>4. Arquitetura e Engenharia de Software</h2>
+<p>Toda a lógica dos endpoints de demonstração está isolada no módulo de infraestrutura do Trex em <code>src/core/endpoints/</code>:</p>
+<li><strong><code>DemoEndpointEntity</code> (<code>demo-endpoint.entity.ts</code>):</strong> Entidade pura responsável pelo estado dos espécimes fósseis, filtragem por dieta/período, paginação e mutações em memória.</li>
+<li><strong><code>DemoEndpointService</code> (<code>demo-endpoint.service.ts</code>):</strong> Serviço responsável pelo matching de rotas (<code>/get</code>, <code>/post</code>, <code>/put</code>, <code>/delete</code>, <code>/auth/*</code>, <code>/status/*</code>, <code>/delay/*</code>) e geração de objetos <code>Response</code> em conformidade com a especificação Fetch API.</li>
+<li><strong>Integração Transparente (<code>RequestRunnerService</code>):</strong> O client HTTP intercepta as chamadas locais sem requisições de rede externas desnecessárias, assegurando funcionamento 100% offline, zero dependências de servidores pagos e total conformidade com o GitHub Pages.</li>
+    </article>
+  </div>
+</body>
+</html>

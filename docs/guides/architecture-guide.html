@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/Trex-Http-Client/docs/">
+  <title>Manual de Arquitetura do Sistema — Trex Docs</title>
+  <link rel="icon" type="image/png" href="../../logos/Trex.png">
+  <style>
+    :root {
+      --bg-ground: #100f0d;
+      --bg-panel: #171613;
+      --bg-card: #201e19;
+      --border: #332f27;
+      --text-main: #f5f3ef;
+      --text-muted: #a8a29e;
+      --dino-accent: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-ground);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--dino-accent); text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--dino-accent);
+    }
+    article h1 { font-size: 2.25rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.2; }
+    article h2 { font-size: 1.5rem; font-weight: 700; margin: 2rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    article h3 { font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
+    article p { margin-bottom: 1rem; color: var(--text-main); }
+    article ul, article ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+    article li { margin-bottom: 0.5rem; }
+    pre {
+      background: #000;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875rem;
+      color: #e5e7eb;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: var(--dino-accent);
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="../index.html" class="back-btn">← Voltar para Trex Docs</a>
+      <span style="font-size:0.85rem; color:var(--text-muted);">Versão 1.22.1</span>
+    </header>
+    <article>
+      <h1>ARCHITECTURE.md — Arquitetura do Sistema Trex-Http-Client</h1>
+<h2>1. Visão Geral</h2>
+<p>O <code>Trex-Http-Client</code> adota uma arquitetura inspirada em <strong>Feature-Sliced Design</strong> e <strong>Domain-Driven Design</strong>, combinada com uma estratégia de <strong>co-localização</strong> de artefatos por domínio e <strong>isolamento de testes em pastas dedicadas</strong> (<code>tests/</code>).</p>
+<p>A estrutura resolve os gargalos de acoplamento excessivo entre UI e regras de negócio, vazamento de consultas a banco de dados em componentes e dificuldade de manutenção e testes.</p>
+<p>---</p>
+<h2>2. Estrutura de Diretórios do Projeto</h2>
+<pre><code>meu-http-client/
+├── ../AGENTS.md                  # Fonte de verdade para IAs e agentes
+├── ARCHITECTURE.md            # Documentação viva de decisões arquiteturais
+├── package.json
+├── vite.config.ts
+├── vitest.config.ts
+├── playwright.config.ts
+├── tsconfig.json
+├── eslint.config.js
+├── tailwind.config.js
+├── postcss.config.js
+│
+├── e2e/                       # Testes end-to-end (Playwright) isolados da aplicação
+│
+└── src/
+    ├── app/                   # Configuração global da aplicação
+    │   ├── router/
+    │   │   └── tests/
+    │   ├── providers/
+    │   └── stores/
+    │       └── tests/
+    │
+    ├── core/                  # Regras puras e infraestrutura técnica (Agnóstico de UI/Vue)
+    │   ├── http/
+    │   │   └── tests/
+    │   ├── endpoints/
+    │   │   └── tests/
+    │   ├── storage/
+    │   │   ├── migrations/
+    │   │   └── tests/
+    │   ├── variables/
+    │   │   └── tests/
+    │   ├── formatting/
+    │   │   └── tests/
+    │   ├── security/
+    │   │   └── tests/
+    │   └── scripts/
+    │       └── tests/
+    │
+    ├── features/              # Domínios da aplicação (Alta coesão)
+    │   ├── request/
+    │   │   ├── tests/
+    │   │   ├── RequestBuilder/
+    │   │   │   └── tests/
+    │   │   └── HeadersEditor/
+    │   │       └── tests/
+    │   │
+    │   ├── response/
+    │   │   ├── tests/
+    │   │   └── ResponseViewer/
+    │   │       └── tests/
+    │   │
+    │   ├── collections/
+    │   │   ├── tests/
+    │   │   └── CollectionTree/
+    │   │       └── tests/
+    │   │
+    │   ├── environments/
+    │   │   ├── tests/
+    │   │   └── EnvironmentSelector/
+    │   │       └── tests/
+    │   │
+    │   └── history/
+    │       ├── tests/
+    │       └── HistoryList/
+    │           └── tests/
+    │
+    ├── shared/                # Recursos reaproveitáveis (Design System, utilitários)
+    │   ├── ui/
+    │   │   ├── Button/
+    │   │   │   └── tests/
+    │   │   └── SplitPanel/
+    │   │       └── tests/
+    │   ├── editor/
+    │   │   └── CodeEditor/
+    │   │       └── tests/
+    │   └── types/
+    │
+    ├── layouts/               # Estruturas de layout da página
+    │   └── AppLayout/
+    │       └── tests/
+    │
+    ├── pages/                 # Composição final de Features e Layouts
+    │   └── HttpClientPage/
+    │       └── tests/
+    │
+    └── assets/                # Design tokens e estilos
+        └── styles/</code></pre>
+<p>---</p>
+<h2>3. Diretrizes de Desenvolvimento e Testes</h2>
+<li><strong>Pasta de Testes por Domínio</strong>: Cada domínio, subdomínio e componente possui sua própria pasta <code>tests/</code> para abrigar arquivos de teste unitário e de integração (<code>*.spec.ts</code>).</li>
+<li><strong>Co-localização</strong>: Componentes residem em suas próprias pastas dedicadas com <code>index.vue</code>, <code>use-*.ts</code> e subpasta <code>tests/</code>.</li>
+<li><strong>Agnosticismo do Core</strong>: O diretório <code>src/core/</code> não deve conter importações ou acoplamentos com o Vue ou Pinia.</li>
+<li><strong>Public API</strong>: Cada pasta dentro de <code>src/features/</code> exporta suas capacidades através de um arquivo <code>index.ts</code>.</li>
+    </article>
+  </div>
+</body>
+</html>

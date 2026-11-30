@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/Trex-Http-Client/docs/">
+  <title>Roadmap de Features Futuras — Trex Docs</title>
+  <link rel="icon" type="image/png" href="../../logos/Trex.png">
+  <style>
+    :root {
+      --bg-ground: #100f0d;
+      --bg-panel: #171613;
+      --bg-card: #201e19;
+      --border: #332f27;
+      --text-main: #f5f3ef;
+      --text-muted: #a8a29e;
+      --dino-accent: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-ground);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--dino-accent); text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--dino-accent);
+    }
+    article h1 { font-size: 2.25rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.2; }
+    article h2 { font-size: 1.5rem; font-weight: 700; margin: 2rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    article h3 { font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
+    article p { margin-bottom: 1rem; color: var(--text-main); }
+    article ul, article ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+    article li { margin-bottom: 0.5rem; }
+    pre {
+      background: #000;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875rem;
+      color: #e5e7eb;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: var(--dino-accent);
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="../index.html" class="back-btn">← Voltar para Trex Docs</a>
+      <span style="font-size:0.85rem; color:var(--text-muted);">Versão 1.22.1</span>
+    </header>
+    <article>
+      <h1>🗺️ Roadmap de Features Futuras &amp; Especificação Técnica — Trex HTTP Client</h1>
+<p>Este documento formaliza o planejamento, arquitetura técnica e especificação detalhada das próximas funcionalidades planejadas para o <strong>Trex HTTP Client</strong>. O objetivo é consolidar o Trex como um cliente HTTP offline-first completo, intuitivo e de alta performance, mantendo rigor arquitetural de 100% OOP, TDD com 100% de cobertura, zero <code>any</code> e total aderência às diretrizes do projeto.</p>
+<p>---</p>
+<h2>1. Feature Principal: Histórico de Execuções (`features/history`)</h2>
+<h3>1.1. Contexto e Motivação</h3>
+<p>Atualmente, as requisições executadas no <code>RequestBuilder</code> ou <code>CollectionRunner</code> não deixam rastros cronológicos acessíveis para reexecução rápida. Embora o repositório de persistência IndexedDB (<code>DexieHistoryRepository</code>), os contratos de interface (<code>IRequestHistoryRepository</code>) e o schema de validação em runtime (<code>requestHistoryItemSchema</code>) já estejam implementados e testados no módulo <code>src/core/storage/</code>, a camada de domínio e a interface gráfica ainda não foram conectadas.</p>
+<p>A funcionalidade de <strong>Histórico de Requisições</strong> visa preencher essa lacuna, proporcionando ao usuário uma visão temporal de todas as chamadas HTTP efetuadas, com capacidade de pesquisa, inspeção e restauração imediata em novas abas.</p>
+<h3>1.2. Especificação Técnica e Escopo</h3>
+<p>#### A. Captura Automática Pós-Execução</p>
+<li><strong>Ponto de Interceptação:</strong> Integração com o fluxo de envio em <code>use-request.ts</code> e <code>RequestRunnerService</code>.</li>
+<li><strong>Dados Capturados de forma Assíncrona:</strong></li>
+<li><code>id</code>: Identificador único (<code>crypto.randomUUID()</code>).</li>
+<li><code>url</code>: URL resolvida com variáveis de ambiente interpoladas.</li>
+<li><code>method</code>: Método HTTP (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, etc.).</li>
+<li><code>status</code>: Código de status HTTP retornado (ex: 200, 201, 400, 500).</li>
+<li><code>durationMs</code>: Tempo total de trânsito da requisição em milissegundos.</li>
+<li><code>timestamp</code>: Timestamp Unix em milissegundos do momento do disparo.</li>
+<li><code>headers</code>: Dicionário com os cabeçalhos enviados.</li>
+<li><code>body</code>: Conteúdo textual/JSON do corpo da requisição.</li>
+<li><strong>Persistência Não Bloqueante:</strong> A gravação no IndexedDB (<code>history.add()</code>) ocorre em segundo plano, sem degradar a reatividade ou o tempo de renderização do <code>ResponseViewer</code>.</li>
+<p>#### B. Interface na Barra Lateral (<code>AppLayout</code>)</p>
+<li><strong>Navegação Superior na Sidebar:</strong> Alternador de abas temático no topo do painel esquerdo:</li>
+<li><code>Coleções</code> (Árvore de requisições organizadas em pastas).</li>
+<li><code>Histórico</code> (Linha do tempo cronológica das execuções).</li>
+<li><strong>Controle de Estado:</strong> Persistência da aba selecionada (Coleções vs Histórico) para preservar a visualização ao recarregar a aplicação.</li>
+<p>#### C. Componente <code>HistoryList</code> (<code>src/features/history/HistoryList/</code>)</p>
+<li><strong>Agrupamento Cronológico:</strong> Exibição estruturada com separadores temporais inteligentes:</li>
+<li>*Hoje*</li>
+<li>*Ontem*</li>
+<li>*Esta Semana*</li>
+<li>*Anteriores*</li>
+<li><strong>Badges Semânticos Temáticos:</strong></li>
+<li>Método HTTP colorido de acordo com a paleta do Trex:</li>
+<li><code>GET</code>: Verde Dino (<code>text-dino-400 bg-dino-500/10 border-dino-500/30</code>)</li>
+<li><code>POST</code>: Âmbar Fóssil (<code>text-amber-400 bg-amber-500/10 border-amber-500/30</code>)</li>
+<li><code>PUT</code> / <code>PATCH</code>: Azul / Ciano</li>
+<li><code>DELETE</code>: Magma Vulcânico (<code>text-magma-400 bg-magma-500/10 border-magma-500/30</code>)</li>
+<li>Status code HTTP com cores indicativas (2xx Sucesso, 3xx Redirecionamento, 4xx Erro de Cliente, 5xx Erro de Servidor).</li>
+<li><strong>Filtros e Busca em Tempo Real:</strong></li>
+<li>Campo de pesquisa rápida por URL e parâmetros.</li>
+<li>Filtro por método HTTP via botões compactos ou menu dropdown.</li>
+<li><strong>Interatividade &amp; Restauração:</strong></li>
+<li>Clique simples em um item do histórico: abre automaticamente a requisição em uma nova aba do <code>AppLayout</code> com método, URL, headers e body exatamente como foram executados.</li>
+<li><strong>Gestão e Limpeza:</strong></li>
+<li>Botão de exclusão individual por item (hover com ícone de lixeira).</li>
+<li>Botão de ação global &quot;Limpar Histórico&quot; com diálogo de confirmação.</li>
+<p>#### D. Padrões de Engenharia &amp; Arquitetura (OOP + SOLID)</p>
+<li><strong>Estrutura de Diretórios:</strong></li>
+<pre><code>  src/features/history/
+  ├── tests/
+  │   ├── history.service.spec.ts
+  │   ├── history.entity.spec.ts
+  │   └── use-history.spec.ts
+  ├── HistoryList/
+  │   ├── tests/
+  │   │   ├── HistoryList.spec.ts
+  │   │   └── use-history-list.spec.ts
+  │   ├── index.vue                   # Apenas template e classes Tailwind
+  │   ├── use-history-list.ts         # Adaptador reativo do componente
+  │   └── interfaces.ts               # Tipagens e props visuais
+  ├── interfaces.ts                   # Contratos de domínio e DTOs
+  ├── history.service.ts              # Classe OOP com regras de negócio e limites
+  ├── history.repository.ts           # Classe OOP encapsulando IRequestHistoryRepository
+  ├── history.entity.ts               # Classe rica de domínio
+  ├── use-history.ts                  # Composable adaptador reativo (Presenter)
+  └── index.ts                        # Public API do módulo</code></pre>
+<li><strong>Conformidade Estrita:</strong></li>
+<li>Arrow functions obrigatórias e exportações agrupadas ao final.</li>
+<li>100% de cobertura de testes unitários com Vitest.</li>
+<li>Zero <code>any</code> e zero comentários em código.</li>
+<p>---</p>
+<h2>2. Features Alternativas de Alto Valor</h2>
+<h3>2.1. Opção 2: Gerador de Snippets de Código (`Code Generator`)</h3>
+<li><strong>Objetivo:</strong> Permitir ao desenvolvedor extrair instantaneamente o comando equivalente da requisição ativa para colar diretamente em projetos externos, scripts ou no terminal.</li>
+<li><strong>Alvos de Exportação Suportados:</strong></li>
+<li><code>cURL</code> (formato padrão com quebra de linha <code>\</code>, headers <code>-H</code> e payload <code>-d</code>).</li>
+<li><code>JavaScript Fetch</code> (API padrão de navegadores e Node.js 18+).</li>
+<li><code>Axios</code> (código TypeScript/JavaScript para aplicações front-end e back-end).</li>
+<li><code>Python Requests</code> (snippet idiomático com <code>import requests</code>).</li>
+<li><code>Node.js Native HTTP</code> / <code>Got</code>.</li>
+<li><code>PHP (cURL / Guzzle)</code>.</li>
+<li><code>Go (net/http)</code>.</li>
+<li><strong>Interface:</strong></li>
+<li>Botão discreto <code>&lt;/&gt;</code> (&quot;Gerar Código&quot;) na barra de ações da requisição com tooltip de atalho.</li>
+<li>Modal com seletor de linguagem, realce de sintaxe via CodeMirror (somente-leitura) e botão de cópia com feedback visual (&quot;Copiado!&quot;).</li>
+<h3>2.2. Opção 3: Importador Rápido de cURL (`Paste as cURL`)</h3>
+<li><strong>Objetivo:</strong> Agilizar a criação de requisições a partir de chamadas copiadas da aba *Network* das Ferramentas de Desenvolvedor do navegador ou de documentações de API externas.</li>
+<li><strong>Capacidades do Parser:</strong></li>
+<li>Detecção inteligente do método HTTP (<code>-X POST</code>, <code>--request GET</code>, etc.).</li>
+<li>Extração de cabeçalhos (<code>-H &quot;Header: Value&quot;</code> ou <code>--header &quot;...&quot;</code>).</li>
+<li>Extração e formatação de query params da URL.</li>
+<li>Extração de payload JSON ou form-data (<code>-d</code>, <code>--data</code>, <code>--data-raw</code>, <code>--data-binary</code>).</li>
+<li>Suporte a autenticação Basic e Bearer passadas via flag <code>-u</code> ou <code>-H &quot;Authorization: ...&quot;</code>.</li>
+<li><strong>Interface:</strong></li>
+<li>Suporte a colar diretamente na barra de URL (se o texto iniciar com <code>curl </code>).</li>
+<li>Modal dedicado acessível via Command Palette (<code>Importar comando cURL</code>) ou atalho de teclado <code>Ctrl + Shift + I</code>.</li>
+<h3>2.3. Opção 4: Visualizador de Resposta Visual / Multimídia (`Visual Response Preview`)</h3>
+<li><strong>Objetivo:</strong> Expandir o <code>ResponseViewer</code> além de JSON estruturado, viabilizando a inspeção de respostas ricas retornadas por APIs e servidores Web.</li>
+<li><strong>Tipos de Conteúdo Suportados:</strong></li>
+<li><code>text/html</code>: Visualização renderizada em <code>iframe</code> com atributo <code>sandbox=&quot;allow-same-origin&quot;</code> isolado, permitindo validar páginas de erro amigáveis, autenticação e documentações.</li>
+<li><code>image/*</code> (PNG, JPEG, WebP, GIF, SVG): Exibição visual da imagem retornada com dimensões, canal alfa e botão para download.</li>
+<li><code>application/pdf</code>: Visualizador embutido para relatórios gerados por endpoints.</li>
+<li><code>text/plain</code> / <code>text/csv</code> / <code>text/xml</code>: Visualizador de texto cru e formatação XML.</li>
+<li><strong>Interface:</strong></li>
+<li>Sub-abas automáticas no topo do <code>ResponseViewer</code>: <code>Pretty JSON</code> (padrão quando aplicável), <code>Preview Visual</code>, <code>Raw</code> e <code>Headers</code>.</li>
+<p>---</p>
+<h2>3. Matriz de Priorização &amp; Roadmap</h2>
+<p>| Fase | Funcionalidade | Domínio | Complexidade | Valor para o Usuário | Status |</p>
+<p>| :---: | :--- | :--- | :---: | :---: | :---: |</p>
+<p>| <strong>Fase 1</strong> | <strong>Histórico de Requisições</strong> | <code>src/features/history</code> | Média | 🔥 Alto | Especificado / Próximo |</p>
+<p>| <strong>Fase 2</strong> | <strong>Gerador de Snippets de Código</strong> | <code>src/features/request/CodeGen</code> | Baixa-Média | 🚀 Alto | Planejado |</p>
+<p>| <strong>Fase 3</strong> | <strong>Importador &quot;Paste as cURL&quot;</strong> | <code>src/features/request/CurlImporter</code> | Média | ⚡ Alto | Planejado |</p>
+<p>| <strong>Fase 4</strong> | <strong>Preview Visual de Respostas</strong> | <code>src/features/response/VisualPreview</code> | Média | 🎯 Médio-Alto | Planejado |</p>
+<p>---</p>
+<h2>4. Requisitos de Qualidade e Governança</h2>
+<p>Todas as implementações decorrentes deste roadmap devem cumprir rigorosamente:</p>
+<li><strong>Princípios SOLID e 100% OOP:</strong> Lógica e manipulação de dados modeladas exclusivamente em Classes orientadas a objetos, com injeção de dependência via construtor.</li>
+<li><strong>Componentes Vue Ultrafinos:</strong> Arquivos <code>.vue</code> restritos a template e CSS Tailwind, delegando todo o estado e comportamento a composables dedicados.</li>
+<li><strong>Desenvolvimento Orientado a Testes (TDD):</strong> Testes unitários implementados previamente na pasta <code>tests/</code> de cada domínio.</li>
+<li><strong>Cobertura Integral (100%):</strong> Nenhuma alteração pode reduzir a métrica de 100% em Statements, Branches, Functions e Lines do Vitest.</li>
+<li><strong>TypeScript Estrito:</strong> Proibição de <code>any</code>, com todas as tipagens declaradas em arquivos <code>interfaces.ts</code> dedicados.</li>
+<li><strong>Código Limpo:</strong> Ausência completa de comentários ou explicações de código (JSDoc, inline, cabeçalhos).</li>
+    </article>
+  </div>
+</body>
+</html>

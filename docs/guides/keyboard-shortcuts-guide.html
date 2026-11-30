@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/Trex-Http-Client/docs/">
+  <title>Manual de Atalhos de Teclado &amp; Paleta de Comandos — Trex Docs</title>
+  <link rel="icon" type="image/png" href="../../logos/Trex.png">
+  <style>
+    :root {
+      --bg-ground: #100f0d;
+      --bg-panel: #171613;
+      --bg-card: #201e19;
+      --border: #332f27;
+      --text-main: #f5f3ef;
+      --text-muted: #a8a29e;
+      --dino-accent: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-ground);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--dino-accent); text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--dino-accent);
+    }
+    article h1 { font-size: 2.25rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.2; }
+    article h2 { font-size: 1.5rem; font-weight: 700; margin: 2rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    article h3 { font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
+    article p { margin-bottom: 1rem; color: var(--text-main); }
+    article ul, article ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+    article li { margin-bottom: 0.5rem; }
+    pre {
+      background: #000;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875rem;
+      color: #e5e7eb;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: var(--dino-accent);
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="../index.html" class="back-btn">← Voltar para Trex Docs</a>
+      <span style="font-size:0.85rem; color:var(--text-muted);">Versão 1.22.1</span>
+    </header>
+    <article>
+      <h1>⌨️ Manual de Atalhos de Teclado &amp; Paleta de Comandos — Trex HTTP Client</h1>
+<p>O <strong>Trex HTTP Client</strong> possui um sistema global, integrado e altamente acessível de atalhos de teclado, projetado para elevar a produtividade dos desenvolvedores permitindo navegar, disparar requisições, gerenciar abas e alternar configurações sem depender do mouse.</p>
+<p>---</p>
+<h2>1. Visão Geral da Arquitetura</h2>
+<p>O sistema de atalhos foi projetado seguindo os princípios de Clean Code, SOLID e 100% Orientação a Objetos:</p>
+<li><strong>Central Dispatcher (<code>ShortcutRegistryService</code>):</strong> Registro centralizado de ações e despachante de eventos globais de teclado com guardas contra concorrência e disparo reentrante.</li>
+<li><strong>Detecção de Plataforma (<code>PlatformService</code>):</strong> Adaptação dinâmica de modificadores para macOS (<code>⌘</code>, <code>⌥</code>, <code>⇧</code>, <code>⌃</code>) e Windows/Linux (<code>Ctrl</code>, <code>Alt</code>, <code>Shift</code>, <code>Win</code>).</li>
+<li><strong>Matcher e Canonicalização (<code>ShortcutMatcherService</code>):</strong> Normalização de combinações de teclas, suporte a letras maiúsculas/minúsculas, aliases para teclas direcionais e prevenção de digitação em campos de texto (<code>input</code>, <code>textarea</code>, <code>contenteditable</code>, editores CodeMirror) a menos que a ação declare explicitamente <code>allowInInputs: true</code>.</li>
+<li><strong>Prevenção de IME (Composition Events):</strong> Eventos de composição de métodos de entrada internacionais (IME) são ignorados de forma segura para não disparar atalhos acidentalmente durante digitação em outros idiomas.</li>
+<li><strong>Persistência Local Offline:</strong> Atalhos personalizados são persistidos de forma segura no IndexedDB / LocalStorage através da entidade <code>SettingsEntity</code> (<code>ClientSettings.customShortcuts</code>).</li>
+<p>---</p>
+<h2>2. Paleta de Comandos (`Command Palette`)</h2>
+<p>A paleta de comandos permite pesquisar e acionar qualquer ação da aplicação digitando seu nome ou descrição:</p>
+<li><strong>Atalho de Abertura:</strong> <code>Ctrl + Shift + P</code> (Linux/Windows) ou <code>⌘ + Shift + P</code> (macOS).</li>
+<li><strong>Busca Rápida:</strong> Filtra comandos em tempo real por título, descrição, categoria ou tecla de atalho.</li>
+<li><strong>Navegação via Teclado:</strong></li>
+<li><code>ArrowDown</code> (↓) / <code>ArrowUp</code> (↑): Navega sequencialmente entre os comandos.</li>
+<li><code>Enter</code>: Executa imediatamente o comando selecionado e fecha a paleta.</li>
+<li><code>Escape</code>: Cancela e fecha a paleta sem executar nenhuma ação.</li>
+<p>---</p>
+<h2>3. Catálogo Oficial de Atalhos</h2>
+<p>A tabela abaixo relaciona todos os comandos disponíveis organizados por domínio:</p>
+<h3>⚙️ Geral</h3>
+<p>| Ação | Identificador | Tecla Padrão (Win/Linux) | Tecla Padrão (macOS) | Permitido em Inputs |</p>
+<p>| :--- | :--- | :--- | :--- | :---: |</p>
+<p>| <strong>Paleta de Comandos</strong> | <code>open-command-palette</code> | <code>Ctrl + Shift + P</code> | <code>⌘ + Shift + P</code> | Sim |</p>
+<p>| <strong>Ajuda de Atalhos</strong> | <code>open-shortcuts-help</code> | <code>Ctrl + /</code> | <code>⌘ + /</code> | Não |</p>
+<p>| <strong>Configurações</strong> | <code>open-settings</code> | <code>Ctrl + ,</code> | <code>⌘ + ,</code> | Não |</p>
+<p>| <strong>Alternar Tema Visual</strong> | <code>toggle-theme</code> | <code>Ctrl + Shift + L</code> | <code>⌘ + Shift + L</code> | Não |</p>
+<p>| <strong>Alternar Barra Lateral</strong> | <code>toggle-sidebar</code> | <code>Ctrl + B</code> | <code>⌘ + B</code> | Não |</p>
+<p>| <strong>Fechar / Cancelar</strong> | <code>close-or-cancel</code> | <code>Escape</code> | <code>Escape</code> | Sim |</p>
+<h3>🚀 Requisições HTTP</h3>
+<p>| Ação | Identificador | Tecla Padrão (Win/Linux) | Tecla Padrão (macOS) | Permitido em Inputs |</p>
+<p>| :--- | :--- | :--- | :--- | :---: |</p>
+<p>| <strong>Enviar Requisição</strong> | <code>send-request</code> | <code>Ctrl + Enter</code> | <code>⌘ + Enter</code> | Sim |</p>
+<p>| <strong>Focar Campo de URL</strong> | <code>focus-url</code> | <code>Ctrl + L</code> | <code>⌘ + L</code> | Não |</p>
+<p>| <strong>Duplicar Requisição</strong> | <code>duplicate-request</code> | <code>Ctrl + Shift + D</code> | <code>⌘ + Shift + D</code> | Não |</p>
+<p>| <strong>Salvar Alterações</strong> | <code>save-request</code> | <code>Ctrl + S</code> | <code>⌘ + S</code> | Sim |</p>
+<p>| <strong>Formatar JSON Body</strong> | <code>format-body</code> | <code>Ctrl + Shift + F</code> | <code>⌘ + Shift + F</code> | Sim |</p>
+<p>| <strong>Cancelar Requisição</strong> | <code>cancel-request</code> | <code>Escape</code> | <code>Escape</code> | Sim |</p>
+<h3>📑 Gerenciamento de Abas</h3>
+<p>| Ação | Identificador | Tecla Padrão (Win/Linux) | Tecla Padrão (macOS) | Permitido em Inputs |</p>
+<p>| :--- | :--- | :--- | :--- | :---: |</p>
+<p>| <strong>Nova Requisição em Branco</strong> | <code>new-tab</code> | <code>Ctrl + Alt + N</code> | <code>⌘ + ⌥ + N</code> | Não |</p>
+<p>| <strong>Próxima Aba</strong> | <code>next-tab</code> | <code>Ctrl + Alt + Right</code> | <code>⌘ + ⌥ + Right</code> | Não |</p>
+<p>| <strong>Aba Anterior</strong> | <code>prev-tab</code> | <code>Ctrl + Alt + Left</code> | <code>⌘ + ⌥ + Left</code> | Não |</p>
+<p>| <strong>Fechar Aba Atual</strong> | <code>close-tab</code> | <code>Ctrl + Alt + W</code> | <code>⌘ + ⌥ + W</code> | Não |</p>
+<p>| <strong>Fechar Todas as Abas</strong> | <code>close-all-tabs</code> | <code>Ctrl + Shift + W</code> | <code>⌘ + Shift + W</code> | Não |</p>
+<h3>📁 Coleções</h3>
+<p>| Ação | Identificador | Tecla Padrão (Win/Linux) | Tecla Padrão (macOS) | Permitido em Inputs |</p>
+<p>| :--- | :--- | :--- | :--- | :---: |</p>
+<p>| <strong>Buscar / Filtrar Coleções</strong> | <code>focus-search</code> | <code>Ctrl + K</code> | <code>⌘ + K</code> | Não |</p>
+<p>| <strong>Nova Coleção</strong> | <code>new-collection</code> | <code>Ctrl + Shift + C</code> | <code>⌘ + Shift + C</code> | Não |</p>
+<h3>🌐 Ambientes e Variáveis</h3>
+<p>| Ação | Identificador | Tecla Padrão (Win/Linux) | Tecla Padrão (macOS) | Permitido em Inputs |</p>
+<p>| :--- | :--- | :--- | :--- | :---: |</p>
+<p>| <strong>Gerenciar Ambientes</strong> | <code>open-env-manager</code> | <code>Ctrl + Alt + E</code> | <code>⌘ + ⌥ + E</code> | Não |</p>
+<h3>🎨 Layout e Visualização</h3>
+<p>| Ação | Identificador | Tecla Padrão (Win/Linux) | Tecla Padrão (macOS) | Permitido em Inputs |</p>
+<p>| :--- | :--- | :--- | :--- | :---: |</p>
+<p>| <strong>Alternar Orientação (Horizontal/Vertical)</strong> | <code>toggle-orientation</code> | <code>Ctrl + Shift + O</code> | <code>⌘ + Shift + O</code> | Não |</p>
+<p>| <strong>Alternar Densidade (Confortável/Compacto)</strong>| <code>toggle-density</code> | <code>Ctrl + Shift + U</code> | <code>⌘ + Shift + U</code> | Não |</p>
+<p>---</p>
+<h2>4. Como Personalizar Combinações de Teclas</h2>
+<li>Abra o painel de <strong>Configurações</strong> (<code>Ctrl + ,</code> ou clique no ícone de engrenagem).</li>
+<li>Selecione a aba <strong>Atalhos</strong>.</li>
+<li>Localize o atalho desejado utilizando o campo de busca ou os filtros por categoria (Geral, Requisições, Abas, etc.).</li>
+<li>Clique no botão <strong>Alterar</strong>.</li>
+<li>Pressione a combinação de teclas desejada no teclado físico.</li>
+<li>Se a combinação já estiver sendo usada por outro comando, um aviso de conflito será exibido na tela indicando qual comando possui a mesma tecla.</li>
+<li>Clique em <strong>Salvar</strong> para confirmar ou <strong>Cancelar</strong> para descartar.</li>
+<li>Para voltar ao valor padrão de um comando específico, clique em <strong>Restaurar</strong>.</li>
+<li>Para restaurar todos os atalhos para os valores de fábrica, clique no botão <strong>Restaurar Padrões</strong> no cabeçalho.</li>
+<p>---</p>
+<h2>5. Acessibilidade e Boas Práticas (WCAG 2.1)</h2>
+<li>O modal da <strong>Paleta de Comandos</strong> implementa <code>role=&quot;dialog&quot;</code>, <code>aria-modal=&quot;true&quot;</code> e rótulos <code>aria-label</code>.</li>
+<li>As listas e botões de atalhos possuem indicações claras de foco visível e contraste adequado em todos os temas.</li>
+<li>O foco é automaticamente direcionado ao campo de busca ao abrir a paleta de comandos e retornado ao elemento anterior ao fechar.</li>
+    </article>
+  </div>
+</body>
+</html>

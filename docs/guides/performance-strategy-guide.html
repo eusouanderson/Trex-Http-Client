@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/Trex-Http-Client/docs/">
+  <title>Guia de Performance Engineering &amp; Lighthouse CI — Trex Docs</title>
+  <link rel="icon" type="image/png" href="../../logos/Trex.png">
+  <style>
+    :root {
+      --bg-ground: #100f0d;
+      --bg-panel: #171613;
+      --bg-card: #201e19;
+      --border: #332f27;
+      --text-main: #f5f3ef;
+      --text-muted: #a8a29e;
+      --dino-accent: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-ground);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--dino-accent); text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--dino-accent);
+    }
+    article h1 { font-size: 2.25rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.2; }
+    article h2 { font-size: 1.5rem; font-weight: 700; margin: 2rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    article h3 { font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
+    article p { margin-bottom: 1rem; color: var(--text-main); }
+    article ul, article ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+    article li { margin-bottom: 0.5rem; }
+    pre {
+      background: #000;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875rem;
+      color: #e5e7eb;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: var(--dino-accent);
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="../index.html" class="back-btn">← Voltar para Trex Docs</a>
+      <span style="font-size:0.85rem; color:var(--text-muted);">Versão 1.22.1</span>
+    </header>
+    <article>
+      <h1>Estratégia de Performance Engineering — Trex-Http-Client</h1>
+<p>Este documento descreve a arquitetura, os processos de medição, os limites de orçamento e as fases de proteção automatizada de desempenho do <strong>Trex-Http-Client</strong>.</p>
+<p>---</p>
+<h2>1. Visão Geral e Objetivos</h2>
+<p>O pipeline de engenharia de performance tem como objetivo garantir que o Trex mantenha alta velocidade de carregamento, baixo consumo de dados e estabilidade visual ao longo do seu ciclo contínuo de desenvolvimento.</p>
+<p>A estratégia cobre:</p>
+<li><strong>Auditoria de Recursos e Bundle Size</strong>: Medição automatizada do tamanho bruto e compactado (gzip) dos assets JavaScript, CSS, fontes e imagens gerados no build de produção.</li>
+<li><strong>Prevenção de Regressões de Código</strong>: Comparação automática dos artefatos da Pull Request com a linha de base versionada (<code>performance-baseline.json</code>).</li>
+<li><strong>Auditoria de Laboratório com Lighthouse CI</strong>: Verificação de Performance, Acessibilidade, Boas Práticas, SEO e Core Web Vitals (FCP, LCP, CLS) em preview local idêntico a produção.</li>
+<li><strong>Relatórios no GitHub Actions</strong>: Publicação dos resultados no *Step Summary* da execução e salvamento dos artefatos de auditoria para inspeção detalhada.</li>
+<p>---</p>
+<h2>2. Linha de Base e Métricas Atuais</h2>
+<p>A linha de base foi coletada diretamente a partir do build de produção Vite (<code>VITE_BASE_URL=/Trex-Http-Client/</code>):</p>
+<h3>Métricas de Bundle (Atuais)</h3>
+<li><strong>JavaScript Inicial</strong>: 859.86 kB (280.29 kB gzip)</li>
+<li><strong>JavaScript Total</strong>: 859.99 kB (280.41 kB gzip)</li>
+<li><strong>CSS Total</strong>: 42.40 kB (7.88 kB gzip)</li>
+<h3>Métricas do Lighthouse CI</h3>
+<li><strong>Performance</strong>: 100 / 100</li>
+<li><strong>Acessibilidade</strong>: 85 / 100</li>
+<li><strong>Boas Práticas</strong>: 100 / 100</li>
+<li><strong>SEO</strong>: 100 / 100</li>
+<li><strong>First Contentful Paint (FCP)</strong>: 0.5 s</li>
+<li><strong>Largest Contentful Paint (LCP)</strong>: 0.7 s</li>
+<li><strong>Cumulative Layout Shift (CLS)</strong>: 0</li>
+<p>&gt; *Nota sobre INP*: O Interaction to Next Paint (INP) é uma métrica de dados de campo (RUM - Real User Monitoring) que reflete a responsividade durante interações reais do usuário. No ambiente sintético de laboratório (CI), medem-se proxy metrics como Total Blocking Time (TBT) e tempos de execução de scripts.</p>
+<p>---</p>
+<h2>3. Arquitetura da Solução</h2>
+<p>Toda a lógica de auditoria de bundles foi concebida seguindo 100% os princípios de Programação Orientada a Objetos (OOP) e Injeção de Dependências:</p>
+<li><code>scripts/performance/interfaces.ts</code>: Contratos e tipagens estritas sem uso de <code>any</code>.</li>
+<li><code>scripts/performance/bundle-analyzer.service.ts</code>: Identifica categorias de recursos (<code>js-entry</code>, <code>js-chunk</code>, <code>css-entry</code>, <code>font</code>, <code>image</code>, <code>service-worker</code>), normaliza nomes canônicos ignorando hashes dinâmicos do Rollup (<code>index-[hash].js</code> -&gt; <code>index.js</code>) e calcula tamanhos brutos e gzip.</li>
+<li><code>scripts/performance/budget-validator.service.ts</code>: Compara a execução atual com <code>performance-baseline.json</code>, avalia limites de <code>performance-budget.json</code>, detecta aumentos percentuais anômalos e gera relatório em Markdown para o <code>$GITHUB_STEP_SUMMARY</code>.</li>
+<li><code>scripts/performance/performance-orchestrator.service.ts</code>: Orquestrador com injeção de dependências (<code>IFileSystem</code>, <code>ICompressionService</code>).</li>
+<li><code>scripts/performance/run-bundle-analysis.ts</code>: Ponto de entrada CLI para <code>pnpm run perf:bundle</code>.</li>
+<li><code>.lighthouserc.json</code>: Configuração do Lighthouse CI executando 3 rodadas sobre o servidor de preview oficial (<code>vite preview --base /Trex-Http-Client/</code>).</li>
+<p>---</p>
+<h2>4. Orçamento de Performance (`performance-budget.json`)</h2>
+<p>O arquivo <code>performance-budget.json</code> na raiz do repositório define os limites operacionais:</p>
+<pre><code>{
+  &quot;mode&quot;: &quot;warn&quot;,
+  &quot;limits&quot;: {
+    &quot;maxInitialJsRawBytes&quot;: 1050000,
+    &quot;maxInitialJsGzipBytes&quot;: 330000,
+    &quot;maxTotalJsRawBytes&quot;: 1100000,
+    &quot;maxTotalJsGzipBytes&quot;: 350000,
+    &quot;maxTotalCssRawBytes&quot;: 60000,
+    &quot;maxTotalCssGzipBytes&quot;: 15000,
+    &quot;maxAllowedGrowthPercent&quot;: 15
+  }
+}</code></pre>
+<h3>Regras de Avaliação</h3>
+<li><strong>Distinção entre Bruto e Gzip</strong>: O orçamento avalia ambos de forma independente. O tamanho compactado (gzip) reflete o custo de transferência de rede; o tamanho bruto reflete o custo de parsing e compilação na thread principal.</li>
+<li><strong>Crescimento Percentual</strong>: Caso o JavaScript total aumente mais que <code>maxAllowedGrowthPercent</code> (15%) em relação à baseline sem justificativa, uma violação é registrada.</li>
+<li><strong>Independência de Hash</strong>: Mudanças de hash (<code>index-CF5AVw2r.js</code> para <code>index-X9zK2L1.js</code>) não são tratadas como novos assets e sim mapeadas para a mesma entidade lógica <code>index.js</code>.</li>
+<p>---</p>
+<h2>5. Estratégia de Bloqueio em Fases</h2>
+<h3>Fase A — Observação (Atual)</h3>
+<li>Configuração: <code>&quot;mode&quot;: &quot;warn&quot;</code> no <code>performance-budget.json</code> e <code>&quot;warn&quot;</code> nas asserções do <code>.lighthouserc.json</code>.</li>
+<li>Comportamento: O pipeline de CI executa todas as auditorias, gera relatórios completos e exibe alertas no resumo do GitHub Actions, <strong>sem bloquear</strong> o merge de Pull Requests por flutuações ainda não calibradas.</li>
+<h3>Fase B — Proteção Obrigatória</h3>
+<p>Quando a equipe desejar transformar os alertas em bloqueios obrigatórios de PR:</p>
+<li>No <code>performance-budget.json</code>, altere <code>&quot;mode&quot;: &quot;warn&quot;</code> para <code>&quot;mode&quot;: &quot;error&quot;</code>.</li>
+<li>No <code>.lighthouserc.json</code>, altere o nível das asserções de <code>&quot;warn&quot;</code> para <code>&quot;error&quot;</code> (ex: <code>&quot;categories:performance&quot;: [&quot;error&quot;, { &quot;minScore&quot;: 0.90 }]</code>).</li>
+<li>No GitHub:</li>
+<li>Acesse <strong>Settings</strong> → <strong>Branches</strong> → <strong>Branch protection rules</strong>.</li>
+<li>Em <code>main</code>, habilite <strong>Require status checks to pass before merging</strong>.</li>
+<li>Selecione os checks: <code>CI/CD Pipeline / validate-and-release</code>.</li>
+<p>---</p>
+<h2>6. Comandos e Uso Local</h2>
+<h3>Rodar Auditoria de Bundle</h3>
+<pre><code>pnpm run build
+pnpm run perf:bundle</code></pre>
+<h3>Rodar Auditoria do Lighthouse CI</h3>
+<pre><code>pnpm run build
+pnpm run perf:lighthouse</code></pre>
+<h3>Rodar Auditoria Completa</h3>
+<pre><code>pnpm run perf:audit</code></pre>
+<h3>Forçar Modo de Bloqueio Localmente</h3>
+<pre><code>PERF_MODE=error pnpm run perf:bundle</code></pre>
+<h3>Atualizar a Linha de Base</h3>
+<p>Quando novas features forem incorporadas legitimamente e o aumento de bundle for aprovado:</p>
+<pre><code>pnpm run build
+pnpm run perf:bundle
+cp dist/performance-report.json performance-baseline.json</code></pre>
+    </article>
+  </div>
+</body>
+</html>
