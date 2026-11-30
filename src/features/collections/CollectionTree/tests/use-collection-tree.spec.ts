@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRequest } from '../../../request';
+import { useEnvironments } from '../../../environments/use-environments';
 import { useCollectionTree } from '../use-collection-tree';
 
 describe('useCollectionTree', () => {
@@ -375,13 +376,31 @@ describe('useCollectionTree', () => {
     expect(tree.isExpanded(imported?.id ?? '')).toBe(true);
   });
 
+  it('should import a postman environment when passed to importCollection', () => {
+    const tree = useCollectionTree();
+    const { environments } = useEnvironments();
+    const postmanEnvJson = JSON.stringify({
+      id: '0626bf1e-4907-5e4b-b977-0ee44f4dd03b',
+      name: 'DMCS-5101 ACL - Local',
+      values: [
+        { key: 'baseUrl', value: 'https://parceiro.localhost', type: 'default', enabled: true },
+        { key: 'xsrf_token', value: '', type: 'secret', enabled: true },
+      ],
+      _postman_variable_scope: 'environment',
+    });
+
+    tree.importCollection(postmanEnvJson);
+    const importedEnv = environments.value.find((e) => e.name === 'DMCS-5101 ACL - Local');
+    expect(importedEnv).toBeDefined();
+    expect(importedEnv?.variables).toHaveLength(2);
+  });
+
   it('should trigger alert when import fails', () => {
     const tree = useCollectionTree();
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
     tree.importCollection('invalid json');
     expect(alertMock).toHaveBeenCalledWith(
-      'Erro ao importar collection. Certifique-se de que o arquivo é uma collection válida do Trex ou do Postman.',
+      'Erro ao importar arquivo. Certifique-se de que o arquivo é uma collection ou environment válido do Trex ou do Postman.',
     );
     alertMock.mockRestore();
   });

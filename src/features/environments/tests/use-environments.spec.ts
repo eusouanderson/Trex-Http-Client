@@ -34,4 +34,25 @@ describe('useEnvironments', () => {
     const result = interpolate('http://{{host}}/api');
     expect(result).toBe('http://localhost:8080/api');
   });
+
+  it('should import and export environments through reactive composable', () => {
+    const { importEnvironment, exportEnvironment, setActiveEnvironment, setVariable, environments } =
+      useEnvironments();
+    const postmanJson = JSON.stringify({
+      name: 'Reactive Postman Env',
+      values: [{ key: 'apiUrl', value: 'https://api.example.com', enabled: true }],
+      _postman_variable_scope: 'environment',
+    });
+
+    const imported = importEnvironment(postmanJson);
+    expect(environments.value).toHaveLength(1);
+    expect(imported.name).toBe('Reactive Postman Env');
+
+    setActiveEnvironment(imported.id);
+    setVariable('apiUrl', 'https://updated.example.com');
+
+    const exportedJson = exportEnvironment(imported.id);
+    expect(exportedJson).toContain('Reactive Postman Env');
+    expect(exportedJson).toContain('https://updated.example.com');
+  });
 });

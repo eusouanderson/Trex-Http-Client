@@ -37,7 +37,7 @@ const {
   startRenamingCollection,
   saveRenameCollection,
   cancelRenameCollection,
-  importCollection,
+  handleFilesImport,
   isDraggableDisabled,
   handleReorderCollections,
   handleReorderItems,
@@ -59,18 +59,7 @@ const triggerFileInput = (): void => {
 
 const handleFileImport = (event: Event): void => {
   const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const result = e.target?.result;
-    if (typeof result === 'string') {
-      importCollection(result);
-    }
-  };
-  reader.readAsText(file);
-  
+  handleFilesImport(target.files);
   target.value = '';
 };
 </script>
@@ -93,7 +82,8 @@ const handleFileImport = (event: Event): void => {
             ref="fileInputRef"
             type="file"
             accept=".json"
-            aria-label="Importar arquivo de coleção JSON"
+            multiple
+            aria-label="Importar arquivo de coleção ou ambiente JSON"
             class="hidden"
             @change="handleFileImport"
           />

@@ -1,11 +1,22 @@
-import type { Environment, IEnvironmentRepository, IEnvironmentService } from './interfaces';
-import { EnvironmentEntity } from './environment.entity';
+import type {
+  Environment,
+  IEnvironmentParserService,
+  IEnvironmentRepository,
+  IEnvironmentService,
+} from './interfaces';
+import { EnvironmentEntity, generateId } from './environment.entity';
+import { EnvironmentParserService } from './environment-parser.service';
+import { TrexEnvironmentParserService } from './trex-environment-parser.service';
 
 class EnvironmentService implements IEnvironmentService {
   private activeEnvironmentId: string | null = null;
   private readonly ACTIVE_ENV_KEY = 'trex_active_environment';
 
-  constructor(private readonly repository: IEnvironmentRepository) {
+  constructor(
+    private readonly repository: IEnvironmentRepository,
+    private readonly parser: IEnvironmentParserService = new EnvironmentParserService(),
+    private readonly trexSerializer = new TrexEnvironmentParserService(),
+  ) {
     this.activeEnvironmentId = localStorage.getItem(this.ACTIVE_ENV_KEY) ?? null;
   }
 
@@ -88,6 +99,30 @@ class EnvironmentService implements IEnvironmentService {
       ...activeEnv,
       variables: updatedVariables,
     });
+  }
+
+  public importEnvironment(jsonString: string): Environment {
+    const parsed = this.parser.parse(jsonString);
+    const created = EnvironmentEntity.create(parsed.name);
+    const imported: Environment = {
+      ...created,
+      variables: parsed.variables.map((v) => ({
+        id: generateId(),
+        key: v.key,
+        value: v.value,
+        enabled: v.enabled,
+      })),
+    };
+    this.repository.save(imported);
+    return imported;
+  }
+
+  public exportEnvironment(id: string): string {
+    const environment = this.repository.getById(id);
+    if (environment === null) {
+      throw new Error('Environment not found');
+    }
+    return this.trexSerializer.serialize(environment);
   }
 }
 

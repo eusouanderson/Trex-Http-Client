@@ -22,6 +22,8 @@ interface UseEnvironmentsReturn {
   deleteEnvironment: (id: string) => void;
   interpolate: (text: string) => string;
   setVariable: (key: string, value: string) => void;
+  importEnvironment: (jsonString: string) => Environment;
+  exportEnvironment: (id: string) => string;
   environmentService: EnvironmentService;
 }
 
@@ -64,6 +66,16 @@ const useEnvironments = (): UseEnvironmentsReturn => {
     refreshState();
   };
 
+  const importEnvironment = (jsonString: string): Environment => {
+    const imported = environmentService.importEnvironment(jsonString);
+    refreshState();
+    return imported;
+  };
+
+  const exportEnvironment = (id: string): string => {
+    return environmentService.exportEnvironment(id);
+  };
+
   return {
     environments: getEnvironments,
     activeEnvironment: getActiveEnvironment,
@@ -73,6 +85,8 @@ const useEnvironments = (): UseEnvironmentsReturn => {
     deleteEnvironment,
     interpolate,
     setVariable,
+    importEnvironment,
+    exportEnvironment,
     environmentService,
   };
 };

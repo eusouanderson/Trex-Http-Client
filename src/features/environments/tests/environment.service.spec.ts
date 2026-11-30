@@ -109,4 +109,42 @@ describe('EnvironmentService', () => {
     expect(reupdated?.variables).toHaveLength(1);
     expect(reupdated?.variables[0]?.value).toBe('654321');
   });
+
+  it('should import a Postman environment and save it with generated variable ids', () => {
+    const postmanEnvJson = JSON.stringify({
+      id: '0626bf1e-4907-5e4b-b977-0ee44f4dd03b',
+      name: 'DMCS-5101 ACL - Local',
+      values: [
+        { key: 'baseUrl', value: 'https://parceiro.localhost', type: 'default', enabled: true },
+        { key: 'xsrf_token', value: '', type: 'secret', enabled: true },
+      ],
+      _postman_variable_scope: 'environment',
+    });
+
+    const imported = service.importEnvironment(postmanEnvJson);
+
+    expect(imported.name).toBe('DMCS-5101 ACL - Local');
+    expect(imported.variables).toHaveLength(2);
+    expect(imported.variables[0]?.id).toBeTruthy();
+    expect(imported.variables[0]?.key).toBe('baseUrl');
+    expect(imported.variables[0]?.value).toBe('https://parceiro.localhost');
+    expect(imported.variables[1]?.key).toBe('xsrf_token');
+    expect(service.getEnvironments()).toHaveLength(1);
+  });
+
+  it('should export an existing environment and throw when environment is not found', () => {
+    const env = service.createEnvironment('Export Env');
+    env.variables.push({ id: 'v1', key: 'host', value: 'https://trex.dev', enabled: true });
+    service.updateEnvironment(env);
+
+    const exportedJson = service.exportEnvironment(env.id);
+    const reimported = service.importEnvironment(exportedJson);
+
+    expect(reimported.name).toBe('Export Env');
+    expect(reimported.variables).toHaveLength(1);
+    expect(reimported.variables[0]?.key).toBe('host');
+    expect(reimported.variables[0]?.value).toBe('https://trex.dev');
+
+    expect(() => service.exportEnvironment('non-existent-id')).toThrow('Environment not found');
+  });
 });

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { VueDraggable } from 'vue-draggable-plus';
 import { useCollections } from '../../use-collections';
+import { useEnvironments } from '../../../environments/use-environments';
 import CollectionTree from '../index.vue';
 import { useCollectionTree } from '../use-collection-tree';
 import { ContextMenu } from '../../../../shared/ui/ContextMenu';
@@ -214,19 +215,27 @@ describe('CollectionTree Component', () => {
     await importBtn?.trigger('click');
     expect(clickSpy).toHaveBeenCalled();
 
-    // mock file handle
     const file = new File(['{"info": {"name": "Test"}, "item": []}'], 'collection.json', { type: 'application/json' });
+    const envFile = new File(
+      [
+        JSON.stringify({
+          name: 'Multi Import Env',
+          values: [{ key: 'baseUrl', value: 'https://parceiro.localhost', enabled: true }],
+          _postman_variable_scope: 'environment',
+        }),
+      ],
+      'env.postman_environment.json',
+      { type: 'application/json' },
+    );
     Object.defineProperty(fileInput.element, 'files', {
-      value: [file],
+      value: [file, envFile],
       configurable: true
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
 
     await fileInput.trigger('change');
     
-    // The reader reads file as text, we just need to wait a tick for reader onload
     await new Promise(resolve => setTimeout(resolve, 300));
     
     alertSpy.mockRestore();
@@ -234,6 +243,9 @@ describe('CollectionTree Component', () => {
     const tree = useCollectionTree();
     const imported = tree.filteredCollections.value.find(c => c.name === 'Test');
     expect(imported).toBeDefined();
+
+    const { environments } = useEnvironments();
+    expect(environments.value.some((e) => e.name === 'Multi Import Env')).toBe(true);
 
     Object.defineProperty(fileInput.element, 'files', {
       value: [],

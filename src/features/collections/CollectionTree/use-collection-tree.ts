@@ -37,6 +37,7 @@ interface UseCollectionTreeReturn {
   cancelRenameCollection: () => void;
   importCollection: (jsonString: string) => void;
   importPostmanCollection: (jsonString: string) => void;
+  handleFilesImport: (files: FileList | null) => void;
   isDraggableDisabled: ComputedRef<boolean>;
   handleReorderCollections: (newCollections: Collection[]) => void;
   handleReorderItems: (colId: string, newItems: CollectionItem[]) => void;
@@ -75,7 +76,7 @@ const useCollectionTree = (
     importCollection: importCollectionDomain,
     selectItem,
   } = useCollections();
-  const { createEnvironment, updateEnvironment } = useEnvironments();
+  const { createEnvironment, updateEnvironment, importEnvironment } = useEnvironments();
   const { renameTab, closeTab } = useRequest();
 
   watch(
@@ -259,14 +260,34 @@ const useCollectionTree = (
       updated.add(collection.id);
       expandedSet.value = updated;
     } catch {
-      window.alert(
-        'Erro ao importar collection. Certifique-se de que o arquivo é uma collection válida do Trex ou do Postman.',
-      );
+      try {
+        importEnvironment(jsonString);
+      } catch {
+        window.alert(
+          'Erro ao importar arquivo. Certifique-se de que o arquivo é uma collection ou environment válido do Trex ou do Postman.',
+        );
+      }
     }
   };
 
   const importPostmanCollection = (jsonString: string): void => {
     importCollection(jsonString);
+  };
+
+  const handleFilesImport = (files: FileList | null): void => {
+    if (files === null || files.length === 0) {
+      return;
+    }
+    Array.from(files).forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result;
+        if (typeof result === 'string') {
+          importCollection(result);
+        }
+      };
+      reader.readAsText(file);
+    });
   };
 
   const isDraggableDisabled = computed<boolean>(() => {
@@ -440,6 +461,7 @@ const useCollectionTree = (
     cancelRenameCollection,
     importCollection,
     importPostmanCollection,
+    handleFilesImport,
     isDraggableDisabled,
     handleReorderCollections,
     handleReorderItems,

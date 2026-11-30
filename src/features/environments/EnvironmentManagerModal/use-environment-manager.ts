@@ -17,6 +17,10 @@ interface UseEnvironmentManagerReturn {
   updateEnvironmentName: (name: string) => void;
   isVariableVisible: (varId: string) => boolean;
   toggleVariableVisibility: (varId: string) => void;
+  importEnvironmentFromJson: (jsonString: string) => Environment | null;
+  handleFilesImport: (files: FileList | null) => void;
+  handleFileChange: (event: Event) => void;
+  handleExportEnvironment: (id: string) => void;
   close: () => void;
 }
 
@@ -28,6 +32,8 @@ const useEnvironmentManager = (emitClose: () => void): UseEnvironmentManagerRetu
     updateEnvironment,
     deleteEnvironment,
     setActiveEnvironment,
+    importEnvironment,
+    exportEnvironment,
   } = useEnvironments();
 
   const resolveCurrentEnvId = (): string | null => {
@@ -123,6 +129,63 @@ const useEnvironmentManager = (emitClose: () => void): UseEnvironmentManagerRetu
     }
   };
 
+  const importEnvironmentFromJson = (jsonString: string): Environment | null => {
+    try {
+      const imported = importEnvironment(jsonString);
+      activeEnvId.value = imported.id;
+      return imported;
+    } catch {
+      window.alert(
+        'Erro ao importar ambiente. Certifique-se de que o arquivo é um environment válido do Trex ou do Postman.',
+      );
+      return null;
+    }
+  };
+
+  const handleFilesImport = (files: FileList | null): void => {
+    if (files === null || files.length === 0) {
+      return;
+    }
+    Array.from(files).forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result;
+        if (typeof result === 'string') {
+          importEnvironmentFromJson(result);
+        }
+      };
+      reader.readAsText(file);
+    });
+  };
+
+  const handleFileChange = (event: Event): void => {
+    const target = event.target as HTMLInputElement;
+    handleFilesImport(target.files);
+    target.value = '';
+  };
+
+  const handleExportEnvironment = (id: string): void => {
+    try {
+      const env = environments.value.find((e) => e.id === id);
+      if (env === undefined) {
+        return;
+      }
+      const json = exportEnvironment(id);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const baseName = env.name.replace(/[^a-zA-Z0-9_-]/g, '_');
+      link.download = `${baseName}.trex_environment.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch {
+      return;
+    }
+  };
+
   return {
     environments,
     activeEnvironment,
@@ -137,6 +200,10 @@ const useEnvironmentManager = (emitClose: () => void): UseEnvironmentManagerRetu
     updateEnvironmentName,
     isVariableVisible,
     toggleVariableVisibility,
+    importEnvironmentFromJson,
+    handleFilesImport,
+    handleFileChange,
+    handleExportEnvironment,
     close: emitClose,
   };
 };
