@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { AlertTriangle, Check, Play, Rocket, Square, X } from 'lucide-vue-next';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import type { CollectionRunnerModalProps, CollectionRunnerModalEmits } from './interfaces';
 import { useCollectionRunnerModal } from './use-collection-runner-modal';
 
@@ -32,7 +34,7 @@ const {
     >
       <div class="flex items-center justify-between p-4 border-b border-surface-border bg-surface-ground">
         <div class="flex items-center gap-2.5">
-          <span class="text-xl">🚀</span>
+          <app-icon :icon="Rocket" size="lg" class="text-dino-400" />
           <div>
             <h2 class="text-sm font-bold text-bone-100 flex items-center gap-2">
               <span>Executar Coleção:</span>
@@ -47,10 +49,10 @@ const {
           type="button"
           title="Fechar"
           aria-label="Fechar modal de execução de coleção"
-          class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-hover text-fossil-400 hover:text-bone-100 transition-colors cursor-pointer text-xs"
+          class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-hover text-fossil-400 hover:text-bone-100 transition-colors cursor-pointer"
           @click="close"
         >
-          ✕
+          <app-icon :icon="X" size="md" />
         </button>
       </div>
 
@@ -61,11 +63,13 @@ const {
               Progresso:
               <strong class="text-bone-100 font-mono">{{ itemsResults.length }} / {{ totalRequests }}</strong>
             </span>
-            <span class="text-dino-400 font-semibold">
-              ✓ {{ passedCount }} passaram
+            <span class="text-dino-400 font-semibold inline-flex items-center gap-1">
+              <app-icon :icon="Check" size="sm" />
+              <span>{{ passedCount }} passaram</span>
             </span>
-            <span v-if="failedCount > 0" class="text-magma-400 font-semibold">
-              ✕ {{ failedCount }} falharam
+            <span v-if="failedCount > 0" class="text-magma-400 font-semibold inline-flex items-center gap-1">
+              <app-icon :icon="X" size="sm" />
+              <span>{{ failedCount }} falharam</span>
             </span>
           </div>
           <div class="text-fossil-400 font-mono text-[11px]">
@@ -160,8 +164,9 @@ const {
             </div>
           </div>
 
-          <div v-if="res.error" class="text-[11px] text-magma-400 font-mono">
-            ⚠ {{ res.error }}
+          <div v-if="res.error" class="text-[11px] text-magma-400 font-mono flex items-center gap-1.5">
+            <app-icon :icon="AlertTriangle" size="xs" />
+            <span>{{ res.error }}</span>
           </div>
 
           <div v-if="res.tests.length > 0" class="pl-6 space-y-1 border-t border-surface-border/40 pt-1.5">
@@ -171,7 +176,7 @@ const {
               class="flex items-center gap-2 text-[11px]"
               :class="t.passed ? 'text-dino-300' : 'text-magma-400 font-semibold'"
             >
-              <span>{{ t.passed ? '✓' : '✕' }}</span>
+              <app-icon :icon="t.passed ? Check : X" size="xs" />
               <span>{{ t.name }}</span>
               <span v-if="t.error" class="text-[10px] text-magma-500">({{ t.error }})</span>
             </div>
@@ -196,7 +201,7 @@ const {
             class="px-4 py-2 bg-dino-500 hover:bg-dino-600 text-surface-ground font-bold text-xs rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
             @click="startRun"
           >
-            <span>▶</span>
+            <app-icon :icon="Play" size="sm" />
             <span>{{ isFinished ? 'Executar Novamente' : 'Iniciar Execução' }}</span>
           </button>
           <button
@@ -205,7 +210,7 @@ const {
             class="px-4 py-2 bg-magma-500 hover:bg-magma-600 text-bone-100 font-bold text-xs rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
             @click="stopRun"
           >
-            <span>⏹</span>
+            <app-icon :icon="Square" size="sm" />
             <span>Parar</span>
           </button>
           <button

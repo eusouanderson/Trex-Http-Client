@@ -67,10 +67,8 @@ describe('RequestBuilder Component', () => {
       .find((b) => b.text().includes('+ Adicionar Header'));
     await addHeaderBtn?.trigger('click');
 
-    const removeHeaderBtn = wrapper
-      .findAll('button')
-      .find((b) => b.text().includes('✕'));
-    await removeHeaderBtn?.trigger('click');
+    const removeHeaderBtn = wrapper.find('button[aria-label="Remover cabeçalho"]');
+    await removeHeaderBtn.trigger('click');
     expect(wrapper.text()).toContain('Nenhum header configurado.');
 
     const paramsBtn = wrapper
@@ -85,10 +83,8 @@ describe('RequestBuilder Component', () => {
       .find((b) => b.text().includes('+ Adicionar Parâmetro'));
     await addParamBtn?.trigger('click');
 
-    const removeParamBtn = wrapper
-      .findAll('button')
-      .find((b) => b.text().includes('✕'));
-    await removeParamBtn?.trigger('click');
+    const removeParamBtn = wrapper.find('button[aria-label="Remover parâmetro"]');
+    await removeParamBtn.trigger('click');
     expect(wrapper.text()).toContain('Nenhum query parameter adicionado.');
   });
 

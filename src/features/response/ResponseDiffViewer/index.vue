@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ArrowLeftRight, Pin, X } from 'lucide-vue-next';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import type { ResponseDiffViewerProps } from './interfaces';
 import { useResponseDiffViewer } from './use-response-diff-viewer';
 
@@ -52,16 +54,18 @@ const {
           </option>
         </select>
 
-        <div v-if="isSnapshotPinned" class="flex items-center gap-1 bg-surface-ground px-2 py-0.5 rounded border border-surface-border">
-          <span class="text-[11px] text-dino-300 font-semibold">Snapshot fixado 📌</span>
+        <div v-if="isSnapshotPinned" class="flex items-center gap-1.5 bg-surface-ground px-2 py-0.5 rounded border border-surface-border">
+          <app-icon :icon="Pin" size="xs" class="text-dino-300" />
+          <span class="text-[11px] text-dino-300 font-semibold">Snapshot fixado</span>
           <button
             type="button"
             data-testid="clear-snapshot-button"
-            class="text-fossil-400 hover:text-magma-300 p-0.5"
+            class="text-fossil-400 hover:text-magma-300 p-0.5 inline-flex items-center"
             title="Limpar snapshot"
+            aria-label="Limpar snapshot"
             @click="clearSnapshot"
           >
-            ✕
+            <app-icon :icon="X" size="xs" />
           </button>
         </div>
 
@@ -69,11 +73,11 @@ const {
           v-else
           type="button"
           data-testid="pin-snapshot-button"
-          class="px-2.5 py-1 bg-surface-ground hover:bg-surface-hover border border-surface-border rounded-md text-bone-200 transition-colors flex items-center gap-1 font-semibold"
+          class="px-2.5 py-1 bg-surface-ground hover:bg-surface-hover border border-surface-border rounded-md text-bone-200 transition-colors flex items-center gap-1.5 font-semibold"
           title="Fixar a resposta atual para comparar com requisições futuras"
           @click="pinSnapshot"
         >
-          <span>📌</span>
+          <app-icon :icon="Pin" size="sm" />
           <span>Fixar Snapshot</span>
         </button>
       </div>
@@ -139,8 +143,8 @@ const {
       v-if="!targetResult"
       class="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2 text-fossil-400"
     >
-      <div class="w-12 h-12 rounded-xl bg-surface-ground border border-surface-border flex items-center justify-center text-xl">
-        ⇄
+      <div class="w-12 h-12 rounded-xl bg-surface-ground border border-surface-border flex items-center justify-center text-fossil-300">
+        <app-icon :icon="ArrowLeftRight" size="xl" />
       </div>
       <h3 class="text-xs font-semibold text-bone-200">Pronto para comparar respostas</h3>
       <p class="text-[11px] max-w-sm">

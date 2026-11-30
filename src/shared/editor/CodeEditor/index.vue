@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Codemirror } from 'vue-codemirror';
+import { Check, Copy, Search } from 'lucide-vue-next';
+import { AppIcon } from '../../ui/AppIcon';
 import type { CodeEditorEmits, CodeEditorProps } from './interfaces';
 import { useCodeEditor } from './use-code-editor';
 
@@ -33,7 +35,7 @@ const {
         class="p-1.5 rounded bg-surface-panel/80 hover:bg-surface-hover text-fossil-300 hover:text-bone-100 border border-surface-border transition-colors text-xs flex items-center gap-1 shadow-sm backdrop-blur-sm"
         @click="openSearch"
       >
-        <span>🔍</span>
+        <app-icon :icon="Search" size="sm" />
         <span class="hidden sm:inline text-[10px] font-mono">Ctrl+F</span>
       </button>
 
@@ -45,7 +47,7 @@ const {
         :class="isCopied ? 'text-dino-400 border-dino-500/50' : 'text-fossil-300 hover:text-bone-100 hover:bg-surface-hover'"
         @click="copyCode"
       >
-        <span>{{ isCopied ? '✓' : '📋' }}</span>
+        <app-icon :icon="isCopied ? Check : Copy" size="sm" />
         <span class="hidden sm:inline text-[10px] font-mono">{{ isCopied ? 'Copiado' : 'Copiar' }}</span>
       </button>
     </div>

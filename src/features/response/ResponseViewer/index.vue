@@ -1,6 +1,7 @@
 <script setup lang="ts">
-
+import { AlertTriangle, Circle, Clock, Lightbulb, Package } from 'lucide-vue-next';
 import { CodeEditor } from '../../../shared/editor/CodeEditor';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { ResponseDiffViewer } from '../ResponseDiffViewer';
 import { TestResultsViewer } from '../TestResultsViewer';
 import type { ResponseViewerProps } from './interfaces';
@@ -30,16 +31,18 @@ const {
           class="px-2.5 py-1 text-xs font-black rounded-md border flex items-center gap-1.5"
           :class="getStatusColor(result.status)"
         >
-          <span>●</span>
+          <app-icon :icon="Circle" :size="8" class="fill-current" />
           <span>{{ result.status }} {{ result.statusText }}</span>
         </span>
 
-        <span class="text-xs text-fossil-400 font-mono">
-          ⏱ {{ formatDuration(result.durationMs) }}
+        <span class="text-xs text-fossil-400 font-mono inline-flex items-center gap-1">
+          <app-icon :icon="Clock" size="sm" />
+          <span>{{ formatDuration(result.durationMs) }}</span>
         </span>
 
-        <span class="text-xs text-fossil-400 font-mono">
-          📦 {{ formatBytes(result.sizeBytes) }}
+        <span class="text-xs text-fossil-400 font-mono inline-flex items-center gap-1">
+          <app-icon :icon="Package" size="sm" />
+          <span>{{ formatBytes(result.sizeBytes) }}</span>
         </span>
       </div>
 
@@ -111,7 +114,10 @@ const {
           v-if="result.error"
           class="p-4 bg-magma-500/10 border border-magma-500/30 rounded-lg text-xs text-magma-300 space-y-2 font-mono"
         >
-          <div class="font-bold">⚠️ Erro na Requisição:</div>
+          <div class="font-bold flex items-center gap-1.5">
+            <app-icon :icon="AlertTriangle" size="md" />
+            <span>Erro na Requisição:</span>
+          </div>
           <div>{{ result.error }}</div>
           <div
             v-if="result.validationIssues && result.validationIssues.length > 0"
@@ -126,8 +132,9 @@ const {
               <div class="font-semibold text-magma-200">
                 {{ issue.message }}
               </div>
-              <div class="text-fossil-300 text-[11px] mt-0.5">
-                💡 {{ issue.remediation }}
+              <div class="text-fossil-300 text-[11px] mt-0.5 flex items-center gap-1.5">
+                <app-icon :icon="Lightbulb" size="xs" class="text-amber-400" />
+                <span>{{ issue.remediation }}</span>
               </div>
             </div>
           </div>

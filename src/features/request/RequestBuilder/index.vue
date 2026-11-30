@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { AlertTriangle, Loader2, Sparkles, X } from 'lucide-vue-next';
 import type { HttpMethod } from '../../../core/http/interfaces';
 import { CodeEditor } from '../../../shared/editor/CodeEditor';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { ShortcutTooltip } from '../../../shared/ui/ShortcutTooltip';
 import { AuthEditor } from '../AuthEditor';
 import { TestScriptEditor } from '../TestScriptEditor';
@@ -82,7 +84,7 @@ const {
             class="px-5 py-2 bg-dino-500 hover:bg-dino-600 disabled:opacity-50 text-surface-ground font-bold text-xs rounded-lg transition-all flex items-center gap-2 shadow-lg shadow-dino-500/10 cursor-pointer"
             @click="send()"
           >
-            <span v-if="isLoading" class="animate-spin text-sm">🔄</span>
+            <app-icon v-if="isLoading" :icon="Loader2" size="md" class="animate-spin" />
             <img v-else :src="logoSrc" alt="T-Rex" class="w-4 h-4 object-contain" />
             <span>{{ isLoading ? 'Enviando...' : 'Enviar' }}</span>
           </button>
@@ -96,7 +98,7 @@ const {
       data-testid="validation-banner"
     >
       <div class="flex items-start gap-2.5">
-        <span class="text-magma-400 font-bold text-sm">⚠️</span>
+        <app-icon :icon="AlertTriangle" size="md" class="text-magma-400 mt-0.5" />
         <div class="space-y-0.5">
           <p class="font-bold text-magma-300">
             {{ validationIssues[0]?.message }}
@@ -108,11 +110,11 @@ const {
       </div>
       <button
         type="button"
-        class="text-fossil-400 hover:text-bone-100 p-1 rounded transition-colors text-xs cursor-pointer"
+        class="text-fossil-400 hover:text-bone-100 p-1 rounded transition-colors cursor-pointer inline-flex items-center"
         aria-label="Fechar alerta de validação"
         @click="clearValidationIssues()"
       >
-        ✕
+        <app-icon :icon="X" size="sm" />
       </button>
     </div>
 
@@ -229,10 +231,10 @@ const {
             <button
               type="button"
               aria-label="Remover parâmetro"
-              class="px-2 text-xs text-fossil-500 hover:text-magma-400"
+              class="px-2 text-fossil-500 hover:text-magma-400 inline-flex items-center"
               @click="removeParam(param.id)"
             >
-              ✕
+              <app-icon :icon="X" size="sm" />
             </button>
           </div>
 
@@ -286,10 +288,10 @@ const {
             <button
               type="button"
               aria-label="Remover cabeçalho"
-              class="px-2 text-xs text-fossil-500 hover:text-magma-400"
+              class="px-2 text-fossil-500 hover:text-magma-400 inline-flex items-center"
               @click="removeHeader(header.id)"
             >
-              ✕
+              <app-icon :icon="X" size="sm" />
             </button>
           </div>
 
@@ -347,10 +349,11 @@ const {
           >
             <button
               type="button"
-              class="px-2 py-1 text-xs bg-surface-border hover:bg-surface-hover text-bone-200 rounded transition-colors"
+              class="px-2 py-1 text-xs bg-surface-border hover:bg-surface-hover text-bone-200 rounded transition-colors inline-flex items-center gap-1.5"
               @click="formatJsonBody"
             >
-              ✨ Formatar JSON
+              <app-icon :icon="Sparkles" size="sm" />
+              <span>Formatar JSON</span>
             </button>
           </shortcut-tooltip>
         </div>

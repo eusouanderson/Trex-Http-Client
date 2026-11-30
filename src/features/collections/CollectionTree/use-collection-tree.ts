@@ -1,5 +1,6 @@
 import type { ComputedRef, Ref } from 'vue';
 import { computed, ref, watch } from 'vue';
+import { Copy, Download, Eraser, Pencil, Plus, Rocket, Trash2 } from 'lucide-vue-next';
 import { useRequest } from '../../request';
 import type { Collection, CollectionItem } from '../interfaces';
 import { useCollections } from '../use-collections';
@@ -378,7 +379,7 @@ const useCollectionTree = (
       {
         id: 'run-collection',
         label: 'Executar Coleção',
-        icon: '🚀',
+        icon: Rocket,
         action: () => {
           openRunnerModal(col);
         },
@@ -386,7 +387,7 @@ const useCollectionTree = (
       {
         id: 'add-request',
         label: 'Nova Requisição',
-        icon: '➕',
+        icon: Plus,
         action: () => {
           addNewRequest(col.id);
         },
@@ -394,7 +395,7 @@ const useCollectionTree = (
       {
         id: 'duplicate-collection',
         label: 'Duplicar Coleção',
-        icon: '📋',
+        icon: Copy,
         action: () => {
           duplicateCol(col.id);
         },
@@ -402,7 +403,7 @@ const useCollectionTree = (
       {
         id: 'rename-collection',
         label: 'Renomear',
-        icon: '✏️',
+        icon: Pencil,
         action: () => {
           startRenamingCollection(col);
         },
@@ -410,7 +411,7 @@ const useCollectionTree = (
       {
         id: 'export-collection',
         label: 'Exportar Coleção',
-        icon: '📥',
+        icon: Download,
         action: () => {
           exportCol(col.id);
         },
@@ -418,7 +419,7 @@ const useCollectionTree = (
       {
         id: 'clear-statuses',
         label: 'Limpar Status',
-        icon: '🧹',
+        icon: Eraser,
         divider: true,
         action: () => {
           clearStatusesCol(col.id);
@@ -427,7 +428,7 @@ const useCollectionTree = (
       {
         id: 'delete-collection',
         label: 'Excluir Coleção',
-        icon: '🗑️',
+        icon: Trash2,
         danger: true,
         divider: true,
         action: () => {

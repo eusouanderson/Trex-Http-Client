@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { Check, Download, Eye, EyeOff, Globe, Trash2, Upload, X } from 'lucide-vue-next';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import type { EnvironmentManagerModalProps, EnvironmentManagerModalEmits } from './interfaces';
 import { useEnvironmentManager } from './use-environment-manager';
 
@@ -39,15 +41,16 @@ const triggerImport = (): void => {
     <div class="bg-surface-panel border border-surface-border rounded-xl shadow-2xl w-full max-w-4xl h-[80vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between p-4 border-b border-surface-border bg-surface-ground">
         <div class="flex items-center gap-2">
-          <span class="text-xl">🌍</span>
+          <app-icon :icon="Globe" size="lg" class="text-dino-400" />
           <h2 class="text-lg font-bold text-bone-100">Gerenciar Ambientes</h2>
         </div>
         <button
           type="button"
+          aria-label="Fechar gerenciador de ambientes"
           class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-hover text-fossil-400 hover:text-bone-100 transition-colors"
           @click="close"
         >
-          ✕
+          <app-icon :icon="X" size="md" />
         </button>
       </div>
 
@@ -66,7 +69,7 @@ const triggerImport = (): void => {
               class="w-full py-2 bg-dino-500/10 hover:bg-dino-500/20 text-dino-300 hover:text-dino-200 border border-dino-500/30 font-semibold text-xs rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               @click="triggerImport"
             >
-              <span>📥</span>
+              <app-icon :icon="Upload" size="sm" />
               <span>Importar Ambiente</span>
             </button>
             <input
@@ -98,10 +101,10 @@ const triggerImport = (): void => {
                 </span>
               </div>
               <span
-                class="opacity-0 group-hover:opacity-100 text-magma-400 hover:text-magma-300 px-1 shrink-0"
+                class="opacity-0 group-hover:opacity-100 text-magma-400 hover:text-magma-300 px-1 shrink-0 inline-flex items-center"
                 @click.stop="handleDeleteEnvironment(env.id)"
               >
-                🗑
+                <app-icon :icon="Trash2" size="sm" />
               </span>
             </button>
             <div v-if="environments.length === 0" class="p-4 text-center text-xs text-fossil-500">
@@ -135,7 +138,8 @@ const triggerImport = (): void => {
                   v-else
                   class="text-xs px-2.5 py-1.5 bg-dino-500/20 border border-dino-500/40 text-dino-300 rounded-lg font-semibold flex items-center gap-1"
                 >
-                  ✓ Ativo
+                  <app-icon :icon="Check" size="sm" />
+                  <span>Ativo</span>
                 </span>
 
                 <button
@@ -143,7 +147,7 @@ const triggerImport = (): void => {
                   class="text-xs px-2.5 py-1.5 bg-surface-ground hover:bg-surface-hover border border-surface-border hover:border-dino-400 text-bone-200 hover:text-dino-300 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1"
                   @click="handleExportEnvironment(selectedEnvironment.id)"
                 >
-                  <span>📤</span>
+                  <app-icon :icon="Download" size="sm" />
                   <span>Exportar</span>
                 </button>
 
@@ -160,7 +164,9 @@ const triggerImport = (): void => {
             <div class="flex-1 overflow-y-auto p-4">
               <div class="border border-surface-border rounded-lg overflow-hidden bg-surface-ground/30">
                 <div class="grid grid-cols-12 gap-2 p-2 border-b border-surface-border bg-surface-ground text-xs font-bold text-fossil-400">
-                  <div class="col-span-1 text-center">✓</div>
+                  <div class="col-span-1 flex justify-center items-center">
+                    <app-icon :icon="Check" size="xs" />
+                  </div>
                   <div class="col-span-4">Variável</div>
                   <div class="col-span-6">Valor</div>
                   <div class="col-span-1 text-center">Ações</div>
@@ -203,21 +209,20 @@ const triggerImport = (): void => {
                       type="button"
                       :title="isVariableVisible(v.id) ? 'Ocultar valor' : 'Mostrar valor'"
                       aria-label="Alternar visibilidade do valor da variável"
-                      class="absolute right-1 text-xs text-fossil-400 hover:text-bone-100 p-1 cursor-pointer transition-colors"
+                      class="absolute right-1 text-fossil-400 hover:text-bone-100 p-1 cursor-pointer transition-colors inline-flex items-center"
                       @click="toggleVariableVisibility(v.id)"
                     >
-                      <span v-if="isVariableVisible(v.id)">👁️</span>
-                      <span v-else>🙈</span>
+                      <app-icon :icon="isVariableVisible(v.id) ? Eye : EyeOff" size="sm" />
                     </button>
                   </div>
                   <div class="col-span-1 flex justify-center">
                     <button
                       type="button"
                       aria-label="Remover variável"
-                      class="text-xs text-fossil-500 hover:text-magma-400 p-1 cursor-pointer"
+                      class="text-fossil-500 hover:text-magma-400 p-1 cursor-pointer inline-flex items-center"
                       @click="removeVariable(v.id)"
                     >
-                      ✕
+                      <app-icon :icon="X" size="sm" />
                     </button>
                   </div>
                 </div>
@@ -231,7 +236,9 @@ const triggerImport = (): void => {
           
           <div v-else class="flex-1 flex items-center justify-center text-center p-8">
             <div>
-              <div class="text-4xl mb-4">🌍</div>
+              <div class="flex justify-center mb-4 text-dino-400/80">
+                <app-icon :icon="Globe" :size="36" />
+              </div>
               <h3 class="text-sm font-bold text-bone-100 mb-1">Selecione um Ambiente</h3>
               <p class="text-xs text-fossil-400">Crie ou selecione um ambiente na lateral para gerenciar suas variáveis.</p>
             </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ContextMenuProps, ContextMenuEmits } from './interfaces';
 import { useContextMenu } from './use-context-menu';
+import { AppIcon } from '../AppIcon';
 
 const props = defineProps<ContextMenuProps>();
 const emit = defineEmits<ContextMenuEmits>();
@@ -40,7 +41,10 @@ const setMenuRef = (el: unknown): void => {
           @click.stop="handleSelect(item)"
         >
           <div class="flex items-center gap-2 truncate">
-            <span v-if="item.icon" class="text-xs shrink-0">{{ item.icon }}</span>
+            <template v-if="item.icon">
+              <span v-if="typeof item.icon === 'string'" class="text-xs shrink-0">{{ item.icon }}</span>
+              <app-icon v-else :icon="item.icon" size="sm" />
+            </template>
             <span class="truncate">{{ item.label }}</span>
           </div>
         </button>

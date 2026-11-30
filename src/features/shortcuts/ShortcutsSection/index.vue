@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Search, X } from 'lucide-vue-next';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useShortcutsSection } from './use-shortcuts-section';
 
 const {
@@ -42,10 +44,11 @@ const {
       <span>{{ conflictWarning }}</span>
       <button
         type="button"
-        class="text-xs text-amber-200 hover:text-bone-100 font-bold ml-2 cursor-pointer"
+        aria-label="Fechar aviso de conflito"
+        class="text-amber-200 hover:text-bone-100 ml-2 cursor-pointer inline-flex items-center"
         @click="conflictWarning = null"
       >
-        ✕
+        <app-icon :icon="X" size="sm" />
       </button>
     </div>
 
@@ -58,7 +61,7 @@ const {
           aria-label="Buscar atalho"
           class="w-full bg-surface-ground border border-surface-border rounded-lg pl-8 pr-3 py-2 text-xs text-bone-100 placeholder-fossil-500 focus:outline-none focus:border-dino-400 transition-colors"
         />
-        <span class="absolute left-2.5 top-2.5 text-xs text-fossil-400">🔍</span>
+        <app-icon :icon="Search" size="sm" class="absolute left-2.5 top-2.5 text-fossil-400 pointer-events-none" />
       </div>
 
       <div class="flex items-center gap-1.5 overflow-x-auto pb-1">

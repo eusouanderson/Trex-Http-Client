@@ -1,6 +1,29 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import {
+  Columns2,
+  ExternalLink,
+  FileJson,
+  Globe,
+  Keyboard,
+  LayoutDashboard,
+  LayoutPanelLeft,
+  Lightbulb,
+  Maximize2,
+  Minimize2,
+  Network,
+  Palette,
+  Rows2,
+  ScrollText,
+  Settings,
+  Sparkles,
+  Trash2,
+  Upload,
+  Users,
+  X,
+} from 'lucide-vue-next';
 import { CodeEditor } from '../../../shared/editor/CodeEditor';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { ThemeIcon } from '../../../shared/ui/ThemeIcon';
 import { TrexLogo } from '../../../shared/ui/TrexLogo';
 import { ShortcutsSection } from '../../shortcuts';
@@ -93,10 +116,11 @@ const isCustomTheme = (themeId: string): boolean => {
         </div>
         <button
           type="button"
-          class="p-1.5 text-fossil-400 hover:text-bone-100 hover:bg-surface-hover rounded-lg transition-colors"
+          aria-label="Fechar configurações"
+          class="p-1.5 text-fossil-400 hover:text-bone-100 hover:bg-surface-hover rounded-lg transition-colors inline-flex items-center justify-center"
           @click="close"
         >
-          ✕
+          <app-icon :icon="X" size="md" />
         </button>
       </header>
 
@@ -108,7 +132,7 @@ const isCustomTheme = (themeId: string): boolean => {
             :class="activeTab === 'general' ? 'bg-dino-500/20 text-dino-300 border border-dino-500/40' : 'text-fossil-300 hover:bg-surface-hover'"
             @click="setTab('general')"
           >
-            <span>⚙️</span>
+            <app-icon :icon="Settings" size="md" />
             <span>Layout</span>
           </button>
           <button
@@ -117,7 +141,7 @@ const isCustomTheme = (themeId: string): boolean => {
             :class="activeTab === 'environments' ? 'bg-dino-500/20 text-dino-300 border border-dino-500/40' : 'text-fossil-300 hover:bg-surface-hover'"
             @click="setTab('environments')"
           >
-            <span>🌍</span>
+            <app-icon :icon="Globe" size="md" />
             <span>Ambientes</span>
           </button>
           <button
@@ -126,7 +150,7 @@ const isCustomTheme = (themeId: string): boolean => {
             :class="activeTab === 'theme' ? 'bg-dino-500/20 text-dino-300 border border-dino-500/40' : 'text-fossil-300 hover:bg-surface-hover'"
             @click="setTab('theme')"
           >
-            <span>🎨</span>
+            <app-icon :icon="Palette" size="md" />
             <span>Tema Jurássico</span>
           </button>
           <button
@@ -135,7 +159,7 @@ const isCustomTheme = (themeId: string): boolean => {
             :class="activeTab === 'json' ? 'bg-dino-500/20 text-dino-300 border border-dino-500/40' : 'text-fossil-300 hover:bg-surface-hover'"
             @click="setTab('json')"
           >
-            <span>📜</span>
+            <app-icon :icon="ScrollText" size="md" />
             <span>Editor JSON</span>
           </button>
           <button
@@ -144,7 +168,7 @@ const isCustomTheme = (themeId: string): boolean => {
             :class="activeTab === 'network' ? 'bg-dino-500/20 text-dino-300 border border-dino-500/40' : 'text-fossil-300 hover:bg-surface-hover'"
             @click="setTab('network')"
           >
-            <span>🌐</span>
+            <app-icon :icon="Network" size="md" />
             <span>Rede & HTTP</span>
           </button>
           <button
@@ -153,7 +177,7 @@ const isCustomTheme = (themeId: string): boolean => {
             :class="activeTab === 'shortcuts' ? 'bg-dino-500/20 text-dino-300 border border-dino-500/40' : 'text-fossil-300 hover:bg-surface-hover'"
             @click="setTab('shortcuts')"
           >
-            <span>⌨️</span>
+            <app-icon :icon="Keyboard" size="md" />
             <span>Atalhos</span>
           </button>
           <button
@@ -162,7 +186,7 @@ const isCustomTheme = (themeId: string): boolean => {
             :class="activeTab === 'contributors' ? 'bg-dino-500/20 text-dino-300 border border-dino-500/40' : 'text-fossil-300 hover:bg-surface-hover'"
             @click="setTab('contributors')"
           >
-            <span>🦖</span>
+            <app-icon :icon="Users" size="md" />
             <span>Contribuidores</span>
           </button>
         </nav>
@@ -178,7 +202,8 @@ const isCustomTheme = (themeId: string): boolean => {
                   :class="settings.orientation === 'horizontal' ? 'border-dino-400 bg-dino-500/10 text-dino-300' : 'border-surface-border text-fossil-300 hover:bg-surface-hover'"
                   @click="setOrientation('horizontal')"
                 >
-                  <span>↔️ Lado a Lado (Horizontal)</span>
+                  <app-icon :icon="Columns2" size="md" />
+                  <span>Lado a Lado (Horizontal)</span>
                 </button>
                 <button
                   type="button"
@@ -186,7 +211,8 @@ const isCustomTheme = (themeId: string): boolean => {
                   :class="settings.orientation === 'vertical' ? 'border-dino-400 bg-dino-500/10 text-dino-300' : 'border-surface-border text-fossil-300 hover:bg-surface-hover'"
                   @click="setOrientation('vertical')"
                 >
-                  <span>↕️ Cima e Baixo (Vertical)</span>
+                  <app-icon :icon="Rows2" size="md" />
+                  <span>Cima e Baixo (Vertical)</span>
                 </button>
               </div>
             </div>
@@ -200,7 +226,8 @@ const isCustomTheme = (themeId: string): boolean => {
                   :class="settings.density === 'comfortable' ? 'border-dino-400 bg-dino-500/10 text-dino-300' : 'border-surface-border text-fossil-300 hover:bg-surface-hover'"
                   @click="setDensity('comfortable')"
                 >
-                  <span>🌿 Confortável</span>
+                  <app-icon :icon="Maximize2" size="md" />
+                  <span>Confortável</span>
                 </button>
                 <button
                   type="button"
@@ -208,7 +235,8 @@ const isCustomTheme = (themeId: string): boolean => {
                   :class="settings.density === 'compact' ? 'border-dino-400 bg-dino-500/10 text-dino-300' : 'border-surface-border text-fossil-300 hover:bg-surface-hover'"
                   @click="setDensity('compact')"
                 >
-                  <span>📐 Compacto</span>
+                  <app-icon :icon="Minimize2" size="md" />
+                  <span>Compacto</span>
                 </button>
               </div>
             </div>
@@ -225,7 +253,8 @@ const isCustomTheme = (themeId: string): boolean => {
                   :class="settings.panelLayout === 'default' ? 'border-dino-400 bg-dino-500/10 text-dino-300' : 'border-surface-border text-fossil-300 hover:bg-surface-hover'"
                   @click="setPanelLayout('default')"
                 >
-                  <span>🔲 Default Layout</span>
+                  <app-icon :icon="LayoutPanelLeft" size="md" />
+                  <span>Default Layout</span>
                 </button>
                 <button
                   type="button"
@@ -233,7 +262,8 @@ const isCustomTheme = (themeId: string): boolean => {
                   :class="settings.panelLayout === 'separated' ? 'border-dino-400 bg-dino-500/10 text-dino-300' : 'border-surface-border text-fossil-300 hover:bg-surface-hover'"
                   @click="setPanelLayout('separated')"
                 >
-                  <span>🍱 Separated Panels</span>
+                  <app-icon :icon="LayoutDashboard" size="md" />
+                  <span>Separated Panels</span>
                 </button>
               </div>
             </div>
@@ -274,8 +304,8 @@ const isCustomTheme = (themeId: string): boolean => {
             <div>
               <label class="block mb-2 text-xs font-semibold text-bone-200">Ambientes de Execução</label>
               <div class="flex items-center justify-between p-3 rounded-lg border border-surface-border bg-surface-ground/30">
-                <div class="flex items-center gap-2">
-                  <span class="text-base">🌍</span>
+                <div class="flex items-center gap-2.5">
+                  <app-icon :icon="Globe" size="lg" class="text-dino-400" />
                   <div>
                     <span class="text-xs font-medium text-bone-100 block">Gerenciar Ambientes e Variáveis</span>
                     <span class="text-[11px] text-fossil-400">Ativo: {{ activeEnvironmentName }} ({{ totalEnvironments }} configurados)</span>
@@ -294,8 +324,8 @@ const isCustomTheme = (themeId: string): boolean => {
             <div>
               <label class="block mb-2 text-xs font-semibold text-bone-200">Feedback e Sugestões</label>
               <div class="flex items-center justify-between p-3 rounded-lg border border-surface-border bg-surface-ground/30">
-                <div class="flex items-center gap-2">
-                  <span class="text-base">💡</span>
+                <div class="flex items-center gap-2.5">
+                  <app-icon :icon="Lightbulb" size="lg" class="text-amber-400" />
                   <div>
                     <span class="text-xs font-medium text-bone-100 block">Reportar Bugs ou Propor Features</span>
                     <span class="text-[11px] text-fossil-400">Encontrou algum problema ou tem sugestões? Abra uma issue no GitHub</span>
@@ -308,7 +338,7 @@ const isCustomTheme = (themeId: string): boolean => {
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-fossil-300 hover:text-bone-100 bg-surface-card hover:bg-surface-hover border border-surface-border rounded-lg transition-colors cursor-pointer"
                 >
                   <span>Reportar Issue</span>
-                  <span class="text-[10px] text-fossil-500">↗</span>
+                  <app-icon :icon="ExternalLink" size="xs" class="text-fossil-500" />
                 </a>
               </div>
             </div>
@@ -339,7 +369,7 @@ const isCustomTheme = (themeId: string): boolean => {
                 class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-dino-500 hover:bg-dino-600 text-surface-ground font-bold text-xs rounded-lg transition-colors cursor-pointer"
                 @click="openEnvironmentManager"
               >
-                <span>🌍</span>
+                <app-icon :icon="Globe" size="md" />
                 <span>Gerenciar Ambientes e Variáveis</span>
               </button>
             </div>
@@ -369,7 +399,7 @@ const isCustomTheme = (themeId: string): boolean => {
                   title="Baixar modelo JSON para criar seu próprio tema"
                   @click="downloadThemeTemplate"
                 >
-                  <span>📄</span>
+                  <app-icon :icon="FileJson" size="sm" />
                   <span>Modelo JSON</span>
                 </button>
                 <button
@@ -378,7 +408,7 @@ const isCustomTheme = (themeId: string): boolean => {
                   title="Carregar arquivo JSON com seu tema personalizado"
                   @click="triggerFileInput"
                 >
-                  <span>📥</span>
+                  <app-icon :icon="Upload" size="sm" />
                   <span>Importar Tema</span>
                 </button>
               </div>
@@ -422,10 +452,11 @@ const isCustomTheme = (themeId: string): boolean => {
                         v-if="isCustomTheme(themeItem.id)"
                         type="button"
                         title="Excluir tema customizado"
-                        class="p-0.5 text-fossil-400 hover:text-magma-400 opacity-60 hover:opacity-100 transition-opacity"
+                        aria-label="Excluir tema customizado"
+                        class="p-0.5 text-fossil-400 hover:text-magma-400 opacity-60 hover:opacity-100 transition-opacity inline-flex items-center"
                         @click.stop="deleteCustomTheme(themeItem.id)"
                       >
-                        🗑️
+                        <app-icon :icon="Trash2" size="sm" />
                       </button>
                     </div>
                   </div>
@@ -536,7 +567,7 @@ const isCustomTheme = (themeId: string): boolean => {
           <div v-if="activeTab === 'contributors'" class="space-y-5">
             <div>
               <h3 class="flex items-center gap-2 text-sm font-bold text-bone-100">
-                <span>🦖</span>
+                <app-icon :icon="Users" size="md" class="text-dino-400" />
                 <span>Contribuidores do Projeto</span>
               </h3>
               <p class="mt-1 text-xs text-fossil-400">
@@ -569,7 +600,7 @@ const isCustomTheme = (themeId: string): boolean => {
                 </div>
 
                 <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dino-500/10 border border-dino-500/30 text-[10px] text-dino-300 font-mono">
-                  <span>🦕</span>
+                  <app-icon :icon="Sparkles" size="xs" />
                   <span>{{ contributor.iconName }}</span>
                 </div>
               </div>
@@ -598,7 +629,7 @@ const isCustomTheme = (themeId: string): boolean => {
             class="text-xs text-fossil-400 hover:text-dino-300 transition-colors flex items-center gap-1 cursor-pointer"
           >
             <span>Feedback / Bugs</span>
-            <span class="text-[10px]">↗</span>
+            <app-icon :icon="ExternalLink" size="xs" />
           </a>
           <span class="font-mono text-xs text-fossil-500">v{{ appVersion }} ({{ commitHash }})</span>
         </div>

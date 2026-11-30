@@ -98,7 +98,7 @@ describe('EnvironmentManagerModal Component', () => {
       .find((b) => b.text().includes('Definir como Ativo'));
     expect(setActiveBtn).toBeDefined();
     await setActiveBtn?.trigger('click');
-    expect(wrapper.text()).toContain('✓ Ativo');
+    expect(wrapper.text()).toContain('Ativo');
 
     const removeVarBtn = wrapper.find('div.col-span-1 button');
     expect(removeVarBtn.exists()).toBe(true);
