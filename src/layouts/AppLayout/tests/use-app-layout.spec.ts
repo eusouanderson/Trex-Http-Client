@@ -224,4 +224,37 @@ describe('useAppLayout', () => {
     layout.closeCommandPalette();
     expect(layout.isCommandPaletteOpen.value).toBe(false);
   });
+
+  it('should toggle env quick drawer and curl drawer mutually exclusively', () => {
+    const layout = useAppLayout();
+
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(false);
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+
+    layout.toggleEnvQuickDrawer();
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(true);
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+
+    layout.toggleCurlDrawer();
+    expect(layout.isCurlDrawerOpen.value).toBe(true);
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(false);
+
+    layout.toggleEnvQuickDrawer();
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(true);
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+
+    layout.closeEnvQuickDrawer();
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(false);
+
+    layout.toggleCurlDrawer();
+    expect(layout.isCurlDrawerOpen.value).toBe(true);
+    layout.closeCurlDrawer();
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+
+    layout.toggleCurlDrawer();
+    layout.openEnvironmentManager();
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(false);
+    expect(layout.isEnvironmentManagerOpen.value).toBe(true);
+  });
 });
