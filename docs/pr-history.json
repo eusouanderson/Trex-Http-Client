@@ -449,5 +449,16 @@
     "mergeCommit": "824a9d8",
     "summary": "Atualização recente: fix(request): resolver variaveis de ambiente no body da requisicao",
     "targetVersion": "1.22.2"
+  },
+  {
+    "number": 57,
+    "title": "feat(environments): adicionar drawer rápido de variáveis, visualizador de cURL e refinar seletor de ambiente",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/57",
+    "author": "Anderson",
+    "mergedAt": "2026-12-02T20:48:56-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "f6af176",
+    "summary": "Atualização recente: feat(environments): adicionar drawer rápido de variáveis, visualizador de cURL e refinar seletor de ambiente",
+    "targetVersion": "1.23.0"
   }
 ]
