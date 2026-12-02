@@ -236,5 +236,45 @@
     },
     "pullRequestsCount": 0,
     "pullRequests": []
+  },
+  {
+    "version": "1.22.2",
+    "releaseDate": "2026-12-02T18:13:17.686Z",
+    "commitHash": "824a9d8",
+    "lighthouse": {
+      "status": "success",
+      "auditedAt": "2026-12-02T18:12:52.710Z",
+      "url": "http://localhost:4173/Trex-Http-Client/",
+      "reportHtmlPath": "/home/eusouanderson/treino/Trex-Http-Client/.lighthouseci/localhost-Trex_Http_Client_-2026_12_02_18_12_52.report.html",
+      "reportJsonPath": "/home/eusouanderson/treino/Trex-Http-Client/.lighthouseci/localhost-Trex_Http_Client_-2026_12_02_18_12_52.report.json",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 523.3833999999999,
+        "fcpFormatted": "0.5 s",
+        "lcpMs": 685.0750999999999,
+        "lcpFormatted": "0.7 s",
+        "clsScore": 0,
+        "clsFormatted": "0"
+      }
+    },
+    "bundle": {
+      "status": "passed",
+      "measuredAt": "2026-12-02T18:12:19.848Z",
+      "initialJsRawBytes": 1038129,
+      "initialJsGzipBytes": 325860,
+      "totalJsGzipBytes": 325860,
+      "totalCssGzipBytes": 9234,
+      "maxInitialJsGzipLimit": 330000,
+      "maxTotalJsGzipLimit": 350000,
+      "maxTotalCssGzipLimit": 15000,
+      "isBudgetRespected": true
+    },
+    "pullRequestsCount": 0,
+    "pullRequests": []
   }
 ]
