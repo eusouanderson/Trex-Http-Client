@@ -438,5 +438,16 @@
     "mergeCommit": "73beeff",
     "summary": "Atualização recente: refactor(ui): padronizar ícones da aplicação com lucide-vue-next",
     "targetVersion": "1.22.1"
+  },
+  {
+    "number": 55,
+    "title": "fix(request): resolver variaveis de ambiente no body da requisicao",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/55",
+    "author": "Anderson",
+    "mergedAt": "2026-12-02T15:05:41-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "824a9d8",
+    "summary": "Atualização recente: fix(request): resolver variaveis de ambiente no body da requisicao",
+    "targetVersion": "1.22.2"
   }
 ]

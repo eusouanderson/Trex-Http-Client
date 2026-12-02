@@ -1,3 +1,10 @@
+## [1.22.2](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.22.1...v1.22.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **request:** resolver variaveis de ambiente no body da requisicao ([11961b4](https://github.com/eusouanderson/Trex-Http-Client/commit/11961b41614a4580ac71f3ab35bca28b4f022c35))
+
 ## [1.22.1](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.22.0...v1.22.1) (2026-11-30)
 
 
