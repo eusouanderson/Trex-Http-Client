@@ -71,16 +71,17 @@ class RequestRunnerService implements IRequestRunnerService {
       }
     }
 
+    const rawBody = prepared ? prepared.body : tab.body;
     let requestData: unknown;
-    if (tab.bodyType === 'json' && tab.body.trim().length > 0) {
+    if (tab.bodyType === 'json' && rawBody.trim().length > 0) {
       try {
-        requestData = JSON.parse(tab.body);
+        requestData = JSON.parse(rawBody);
       } catch {
-        requestData = tab.body;
+        requestData = rawBody;
       }
       headers['Content-Type'] ??= 'application/json';
-    } else if (tab.bodyType === 'text' && tab.body.trim().length > 0) {
-      requestData = tab.body;
+    } else if (tab.bodyType === 'text' && rawBody.trim().length > 0) {
+      requestData = rawBody;
       headers['Content-Type'] ??= 'text/plain';
     }
 
