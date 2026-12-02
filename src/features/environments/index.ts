@@ -8,4 +8,5 @@ export * from './environment-parser.service';
 export * from './environment.service';
 export { default as EnvironmentSelector } from './EnvironmentSelector/index.vue';
 export { default as EnvironmentManagerModal } from './EnvironmentManagerModal/index.vue';
+export { EnvironmentQuickDrawer } from './EnvironmentQuickDrawer';
 export * from './use-environments';

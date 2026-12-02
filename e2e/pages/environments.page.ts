@@ -9,22 +9,24 @@ class EnvironmentsPage {
 
   public constructor(page: Page) {
     this.page = page;
-    this.selector = page.locator('select[aria-label="Selecionar ambiente ativo"]');
+    this.selector = page.locator('button[aria-label="Selecionar ambiente ativo"]');
     this.managerModal = page.locator('h2:has-text("Gerenciar Ambientes")').locator('xpath=ancestor::div[contains(@class, "fixed")]');
     this.newEnvButton = page.locator('button:has-text("+ Novo Ambiente")');
   }
 
   public openManager = async (): Promise<void> => {
-    await this.selector.selectOption('manage');
+    await this.selector.click();
+    await this.page.locator('[data-testid="env-manage-option"]').click();
   };
 
   public closeManager = async (): Promise<void> => {
-    const closeBtn = this.managerModal.locator('.border-b button:has-text("✕")').first();
+    const closeBtn = this.managerModal.locator('button[aria-label="Fechar gerenciador de ambientes"]').first();
     await closeBtn.click();
   };
 
   public selectActiveEnvironment = async (envName: string): Promise<void> => {
-    await this.selector.selectOption({ label: envName });
+    await this.selector.click();
+    await this.page.locator(`[role="listbox"] button[role="option"]:has-text("${envName}")`).click();
   };
 
   public createEnvironment = async (name: string): Promise<void> => {
