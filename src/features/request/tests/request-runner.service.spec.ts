@@ -304,4 +304,80 @@ describe('RequestRunnerService', () => {
     const resReq = await demoService.fetchFn(reqObj);
     expect(resReq.status).toBe(200);
   });
+
+  it('should send prepared resolved JSON body instead of raw tab body', async () => {
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        statusText: 'OK',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const tab: RequestTab = {
+      id: 'tab-prepared-json',
+      name: 'Prepared JSON',
+      method: 'POST',
+      url: '{{baseUrl}}/fossils',
+      params: [],
+      headers: [],
+      bodyType: 'json',
+      body: '{"species":"{{species}}","count":{{count}}}',
+      isDirty: false,
+    };
+
+    const result = await service.execute(tab, undefined, {
+      url: 'https://api.dino.dev/fossils',
+      method: 'POST',
+      headers: {},
+      params: {},
+      body: '{"species":"Velociraptor","count":3}',
+      maskedHeaders: {},
+      maskedParams: {},
+      maskedUrl: 'https://api.dino.dev/fossils',
+      secrets: [],
+    });
+
+    expect(result.status).toBe(200);
+    const calledInit = mockFetch.mock.calls[0]?.[1];
+    expect(calledInit?.body).toBe('{"species":"Velociraptor","count":3}');
+  });
+
+  it('should send prepared resolved text body instead of raw tab body', async () => {
+    mockFetch.mockResolvedValueOnce(
+      new Response('ok', {
+        status: 200,
+        statusText: 'OK',
+        headers: { 'Content-Type': 'text/plain' },
+      }),
+    );
+
+    const tab: RequestTab = {
+      id: 'tab-prepared-text',
+      name: 'Prepared Text',
+      method: 'POST',
+      url: '{{baseUrl}}/text',
+      params: [],
+      headers: [],
+      bodyType: 'text',
+      body: 'Hello {{dinoName}}',
+      isDirty: false,
+    };
+
+    const result = await service.execute(tab, undefined, {
+      url: 'https://api.dino.dev/text',
+      method: 'POST',
+      headers: {},
+      params: {},
+      body: 'Hello Tyrannosaurus',
+      maskedHeaders: {},
+      maskedParams: {},
+      maskedUrl: 'https://api.dino.dev/text',
+      secrets: [],
+    });
+
+    expect(result.status).toBe(200);
+    const calledInit = mockFetch.mock.calls[0]?.[1];
+    expect(calledInit?.body).toBe('Hello Tyrannosaurus');
+  });
 });
