@@ -280,5 +280,56 @@ describe('AppLayout Component', () => {
 
     expect(wrapper.find('.pwa-update-notification-stub').exists()).toBe(true);
   });
+
+  it('should toggle quick env vars drawer and curl drawer from discreet header buttons', async () => {
+    const wrapper = mount(AppLayout, {
+      global: {
+        stubs: {
+          Splitpanes: { template: '<div><slot /></div>' },
+          Pane: { template: '<div><slot /></div>' },
+          VueDraggable: { template: '<div><slot /></div>' },
+          CollectionTree: { template: '<div class="collection-tree-stub"></div>' },
+          RequestBuilder: { template: '<div class="request-builder-stub"></div>' },
+          ResponseViewer: { template: '<div class="response-viewer-stub"></div>' },
+          SettingsModal: { template: '<div class="settings-modal-stub"></div>' },
+          EnvironmentSelector: { template: '<div class="environment-selector-stub"></div>' },
+          EnvironmentManagerModal: { template: '<div class="environment-manager-stub"></div>' },
+          EnvironmentQuickDrawer: {
+            props: ['isOpen'],
+            emits: ['close', 'open-manager'],
+            template: '<div class="env-quick-drawer-stub" :data-open="String(isOpen)" @click="$emit(\'close\')" @dblclick="$emit(\'open-manager\')"></div>',
+          },
+          CurlDrawer: {
+            props: ['isOpen'],
+            emits: ['close'],
+            template: '<div class="curl-drawer-stub" :data-open="String(isOpen)" @click="$emit(\'close\')"></div>',
+          },
+        },
+      },
+    });
+
+    const quickEnvBtn = wrapper.find('[data-testid="quick-env-vars-button"]');
+    const quickCurlBtn = wrapper.find('[data-testid="quick-curl-button"]');
+
+    expect(quickEnvBtn.exists()).toBe(true);
+    expect(quickCurlBtn.exists()).toBe(true);
+
+    await quickEnvBtn.trigger('click');
+    expect(wrapper.find('.env-quick-drawer-stub').attributes('data-open')).toBe('true');
+    expect(wrapper.find('.curl-drawer-stub').attributes('data-open')).toBe('false');
+
+    await quickCurlBtn.trigger('click');
+    expect(wrapper.find('.curl-drawer-stub').attributes('data-open')).toBe('true');
+    expect(wrapper.find('.env-quick-drawer-stub').attributes('data-open')).toBe('false');
+
+    await wrapper.find('.curl-drawer-stub').trigger('click');
+    expect(wrapper.find('.curl-drawer-stub').attributes('data-open')).toBe('false');
+
+    await quickEnvBtn.trigger('click');
+    await wrapper.find('.env-quick-drawer-stub').trigger('click');
+    expect(wrapper.find('.env-quick-drawer-stub').attributes('data-open')).toBe('false');
+
+    await wrapper.find('.env-quick-drawer-stub').trigger('dblclick');
+  });
 });
 

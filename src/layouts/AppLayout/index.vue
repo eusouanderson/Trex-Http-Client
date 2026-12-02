@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { Pane, Splitpanes } from 'splitpanes';
 import { VueDraggable } from 'vue-draggable-plus';
-import { Menu, Settings, X } from 'lucide-vue-next';
+import { Braces, Menu, Settings, Terminal, X } from 'lucide-vue-next';
 import CollectionTree from '../../features/collections/CollectionTree/index.vue';
-import { EnvironmentManagerModal, EnvironmentSelector } from '../../features/environments';
+import {
+  EnvironmentManagerModal,
+  EnvironmentQuickDrawer,
+  EnvironmentSelector,
+} from '../../features/environments';
+import { CurlDrawer } from '../../features/request';
 import RequestBuilder from '../../features/request/RequestBuilder/index.vue';
 import ResponseViewer from '../../features/response/ResponseViewer/index.vue';
 import SettingsModal from '../../features/settings/SettingsModal/index.vue';
@@ -34,6 +39,12 @@ const {
   isEnvironmentManagerOpen,
   openEnvironmentManager,
   closeEnvironmentManager,
+  isEnvQuickDrawerOpen,
+  toggleEnvQuickDrawer,
+  closeEnvQuickDrawer,
+  isCurlDrawerOpen,
+  toggleCurlDrawer,
+  closeCurlDrawer,
   isCommandPaletteOpen,
   closeCommandPalette,
 } = useAppLayout();
@@ -115,18 +126,50 @@ const {
         </vue-draggable>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
         <environment-selector @open-manager="openEnvironmentManager" />
+
+        <shortcut-tooltip text="Variáveis do ambiente" position="bottom">
+          <button
+            type="button"
+            data-testid="quick-env-vars-button"
+            title="Variáveis do ambiente"
+            aria-label="Visualizar variáveis do ambiente"
+            class="h-7 w-7 border rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+            :class="isEnvQuickDrawerOpen
+              ? 'bg-dino-500/15 border-dino-500/50 text-dino-300'
+              : 'bg-surface-ground/70 border-surface-border text-fossil-300 hover:text-dino-300 hover:border-dino-400/50 hover:bg-surface-hover'"
+            @click="toggleEnvQuickDrawer"
+          >
+            <app-icon :icon="Braces" size="sm" />
+          </button>
+        </shortcut-tooltip>
+
+        <shortcut-tooltip text="Código cURL" position="bottom">
+          <button
+            type="button"
+            data-testid="quick-curl-button"
+            title="Código cURL"
+            aria-label="Visualizar cURL da requisição"
+            class="h-7 w-7 border rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+            :class="isCurlDrawerOpen
+              ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
+              : 'bg-surface-ground/70 border-surface-border text-fossil-300 hover:text-amber-300 hover:border-amber-400/50 hover:bg-surface-hover'"
+            @click="toggleCurlDrawer"
+          >
+            <app-icon :icon="Terminal" size="sm" />
+          </button>
+        </shortcut-tooltip>
 
         <shortcut-tooltip shortcut-id="open-settings" position="bottom">
           <button
             type="button"
             title="Configurações (Engrenagem)"
             aria-label="Configurações"
-            class="p-1.5 text-fossil-300 hover:text-dino-300 hover:bg-surface-hover border border-surface-border rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+            class="h-7 w-7 text-fossil-300 hover:text-dino-300 hover:bg-surface-hover border border-surface-border rounded-lg transition-colors flex items-center justify-center cursor-pointer"
             @click="openSettings"
           >
-            <app-icon :icon="Settings" size="md" />
+            <app-icon :icon="Settings" size="sm" />
           </button>
         </shortcut-tooltip>
       </div>
@@ -193,6 +236,12 @@ const {
 
     <settings-modal @open-environment-manager="openEnvironmentManager" />
     <environment-manager-modal :is-open="isEnvironmentManagerOpen" @close="closeEnvironmentManager" />
+    <environment-quick-drawer
+      :is-open="isEnvQuickDrawerOpen"
+      @close="closeEnvQuickDrawer"
+      @open-manager="openEnvironmentManager"
+    />
+    <curl-drawer :is-open="isCurlDrawerOpen" @close="closeCurlDrawer" />
     <command-palette :is-open="isCommandPaletteOpen" @close="closeCommandPalette" />
     <pwa-update-notification />
   </div>
