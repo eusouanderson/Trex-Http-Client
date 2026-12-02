@@ -1,3 +1,11 @@
+# [1.23.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.22.2...v1.23.0) (2026-12-02)
+
+
+### Features
+
+* **environments:** adicionar drawer rápido de variáveis e refinar seletor de ambiente ([8b1eeb5](https://github.com/eusouanderson/Trex-Http-Client/commit/8b1eeb567410697304b11f0529d2251a5059da99))
+* **request:** adicionar gerador e visualizador de cURL no cabeçalho ([cdf6541](https://github.com/eusouanderson/Trex-Http-Client/commit/cdf6541f8058f287f4468e2907f72b33a8040987))
+
 ## [1.22.2](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.22.1...v1.22.2) (2026-12-02)
 
 
