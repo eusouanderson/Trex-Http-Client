@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-12-02T23:35:13.996Z",
-  "totalRawSizeBytes": 234258730,
-  "totalGzipSizeBytes": 75286606,
-  "totalJsRawSizeBytes": 1063820,
-  "totalJsGzipSizeBytes": 332112,
-  "initialJsRawSizeBytes": 1063820,
-  "initialJsGzipSizeBytes": 332112,
-  "totalCssRawSizeBytes": 54113,
-  "totalCssGzipSizeBytes": 9672,
+  "timestamp": "2026-12-03T00:20:12.611Z",
+  "totalRawSizeBytes": 234274174,
+  "totalGzipSizeBytes": 75291392,
+  "totalJsRawSizeBytes": 1078554,
+  "totalJsGzipSizeBytes": 336821,
+  "initialJsRawSizeBytes": 1078554,
+  "initialJsGzipSizeBytes": 336821,
+  "totalCssRawSizeBytes": 54823,
+  "totalCssGzipSizeBytes": 9746,
   "assets": [
     {
       "name": "Iosevka-Bold-5ezgatlp.ttc",
@@ -42,12 +42,12 @@
       "gzipSizeBytes": 17162962
     },
     {
-      "name": "index-BMrKJEtS.js",
-      "path": "assets/index-BMrKJEtS.js",
+      "name": "index-IJAEHLC8.js",
+      "path": "assets/index-IJAEHLC8.js",
       "canonicalName": "index.js",
       "category": "js-entry",
-      "rawSizeBytes": 1063820,
-      "gzipSizeBytes": 332112
+      "rawSizeBytes": 1078554,
+      "gzipSizeBytes": 336821
     },
     {
       "name": "MonaspaceNeonFrozen-SemiBold-CUJQ6Lsa.ttf",
@@ -290,12 +290,12 @@
       "gzipSizeBytes": 63050
     },
     {
-      "name": "index-BupiopzS.css",
-      "path": "assets/index-BupiopzS.css",
+      "name": "index-Co1cjNJa.css",
+      "path": "assets/index-Co1cjNJa.css",
       "canonicalName": "index.css",
       "category": "css-entry",
-      "rawSizeBytes": 54113,
-      "gzipSizeBytes": 9672
+      "rawSizeBytes": 54823,
+      "gzipSizeBytes": 9746
     },
     {
       "name": "GeistMono-Bold-C40cTmo2.woff2",
@@ -383,7 +383,7 @@
       "canonicalName": "sw.js",
       "category": "service-worker",
       "rawSizeBytes": 2610,
-      "gzipSizeBytes": 1112
+      "gzipSizeBytes": 1113
     },
     {
       "name": "dinosaurs.json",
@@ -407,7 +407,7 @@
       "canonicalName": "index.html",
       "category": "other",
       "rawSizeBytes": 880,
-      "gzipSizeBytes": 481
+      "gzipSizeBytes": 483
     },
     {
       "name": "manifest.webmanifest",
