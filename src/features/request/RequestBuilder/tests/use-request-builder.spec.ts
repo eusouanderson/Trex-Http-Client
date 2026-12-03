@@ -127,4 +127,50 @@ describe('useRequestBuilder', () => {
     builder.clearValidationIssues();
     expect(builder.hasUrlError.value).toBe(false);
   });
+
+  it('should compute inheritedAuth and collection name from parent collection', async () => {
+    const { useCollections } = await import('../../../collections');
+    const { createCollection, updateCollection } = useCollections();
+    const { createTab } = useRequest();
+
+    const col = createCollection('API Herdada');
+    updateCollection(col.id, {
+      auth: { type: 'bearer', token: 'token-colecao', prefix: 'Bearer', enabled: true },
+    });
+
+    createTab({
+      collectionId: col.id,
+      auth: { type: 'inherit' },
+    });
+
+    const builder = useRequestBuilder();
+    expect(builder.inheritedCollectionName.value).toBe('API Herdada');
+    expect(builder.inheritedAuth.value).toEqual({
+      type: 'bearer',
+      token: 'token-colecao',
+      prefix: 'Bearer',
+      enabled: true,
+    });
+    expect(builder.hasEffectiveAuth.value).toBe(true);
+
+    builder.openParentCollectionAuth();
+    const { isCollectionSettingsOpen, settingsCollection, closeCollectionSettings } = await import('../../../collections');
+    expect(isCollectionSettingsOpen.value).toBe(true);
+    expect(settingsCollection.value?.id).toBe(col.id);
+    closeCollectionSettings();
+
+    builder.setAuth({ type: 'bearer', token: 'own-token', prefix: 'Bearer', enabled: true });
+    expect(builder.hasEffectiveAuth.value).toBe(true);
+
+    builder.setAuth({ type: 'none' });
+    expect(builder.hasEffectiveAuth.value).toBe(false);
+
+    const { updateActiveTab } = useRequest();
+    updateActiveTab({ collectionId: 'missing-col-id', auth: { type: 'inherit' } });
+    expect(builder.inheritedCollectionName.value).toBeNull();
+    expect(builder.inheritedAuth.value).toBeNull();
+    expect(builder.hasEffectiveAuth.value).toBe(false);
+    builder.openParentCollectionAuth();
+    expect(isCollectionSettingsOpen.value).toBe(false);
+  });
 });

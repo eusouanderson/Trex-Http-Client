@@ -8,6 +8,7 @@ import {
   GripVertical,
   Plus,
   Search,
+  ShieldCheck,
   Upload,
   X,
 } from 'lucide-vue-next';
@@ -60,6 +61,8 @@ const {
   isRunnerModalOpen,
   runnerModalCollection,
   closeRunnerModal,
+  openCollectionSettings,
+  hasCollectionAuth,
 } = useCollectionTree(handleSelect);
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -195,15 +198,31 @@ const handleFileImport = (event: Event): void => {
 
           <div
             v-if="editingCollectionId !== collection.id"
-            class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="flex items-center gap-1 transition-opacity"
             @click.stop
             @dblclick.stop
           >
+            <button
+              type="button"
+              data-testid="collection-auth-button"
+              :title="hasCollectionAuth(collection) ? 'Autorização da coleção ativa (clique para configurar)' : 'Configurar autorização da coleção'"
+              aria-label="Configurar autorização da coleção"
+              class="w-5 h-5 flex items-center justify-center rounded transition-opacity cursor-pointer"
+              :class="
+                hasCollectionAuth(collection)
+                  ? 'opacity-100 text-dino-400 hover:bg-surface-border'
+                  : 'opacity-0 group-hover:opacity-100 text-bone-200 hover:text-dino-400 hover:bg-surface-border'
+              "
+              @click.stop="openCollectionSettings(collection.id)"
+              @dblclick.stop
+            >
+              <app-icon :icon="ShieldCheck" size="xs" />
+            </button>
             <shortcut-tooltip shortcut-id="new-tab" position="top">
               <button
                 type="button"
                 title="Nova Requisição"
-                class="w-5 h-5 flex items-center justify-center text-dino-400 hover:bg-surface-border rounded"
+                class="w-5 h-5 flex items-center justify-center text-dino-400 hover:bg-surface-border rounded opacity-0 group-hover:opacity-100 transition-opacity"
                 @click.stop="addNewRequest(collection.id)"
                 @dblclick.stop
               >
@@ -213,7 +232,7 @@ const handleFileImport = (event: Event): void => {
             <button
               type="button"
               title="Excluir Coleção"
-              class="w-5 h-5 flex items-center justify-center text-fossil-400 hover:text-magma-400 hover:bg-surface-border rounded"
+              class="w-5 h-5 flex items-center justify-center text-fossil-400 hover:text-magma-400 hover:bg-surface-border rounded opacity-0 group-hover:opacity-100 transition-opacity"
               @click.stop="deleteCol(collection.id)"
               @dblclick.stop
             >

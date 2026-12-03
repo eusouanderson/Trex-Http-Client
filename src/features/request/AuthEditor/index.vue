@@ -12,21 +12,42 @@ import type {
 import type { AuthEditorEmits, AuthEditorProps } from './interfaces';
 import { useAuthEditor } from './use-auth-editor';
 
-const props = defineProps<AuthEditorProps>();
+const props = withDefaults(defineProps<AuthEditorProps>(), {
+  modelValue: undefined,
+  inheritedAuth: null,
+  allowInherit: true,
+  inheritedCollectionName: null,
+});
 const emit = defineEmits<AuthEditorEmits>();
 
 const {
-  authTypeOptions,
+  availableAuthTypeOptions,
   currentAuth,
   authType,
   isSecretVisible,
+  inheritedAuthSummary,
+  hasInheritedAuth,
+  inheritedCollectionName,
+  canOpenCollectionAuth,
   toggleSecretVisibility,
+  openCollectionAuth,
   setAuthType,
   updateBearerToken,
   updateBasicAuth,
   updateApiKeyAuth,
   updateOAuth2,
-} = useAuthEditor(props.modelValue, props.inheritedAuth, emit);
+} = useAuthEditor(
+  props.modelValue,
+  () => props.inheritedAuth,
+  emit,
+  {
+    allowInherit: () => props.allowInherit,
+    inheritedCollectionName: () => props.inheritedCollectionName,
+    onOpenCollectionAuth: () => {
+      emit('openCollectionAuth');
+    },
+  },
+);
 
 watch(
   () => props.modelValue,
@@ -48,7 +69,7 @@ watch(
         @change="setAuthType(($event.target as HTMLSelectElement).value as AuthType)"
       >
         <option
-          v-for="opt in authTypeOptions"
+          v-for="opt in availableAuthTypeOptions"
           :key="opt.type"
           :value="opt.type"
           class="bg-surface-panel"
@@ -58,12 +79,34 @@ watch(
       </select>
     </div>
 
-    <div v-if="authType === 'none'" class="p-4 rounded-lg bg-surface-ground/40 border border-surface-border text-fossil-400">
+    <div v-if="authType === 'none'" class="p-4 rounded-lg bg-surface-ground/40 border border-surface-border text-bone-200">
       Nenhum cabeçalho ou parâmetro de autenticação será anexado a esta requisição.
     </div>
 
-    <div v-else-if="authType === 'inherit'" class="p-4 rounded-lg bg-surface-ground/40 border border-surface-border text-amber-300">
-      Herdando configurações de autenticação da coleção ou pasta superior.
+    <div v-else-if="authType === 'inherit'" class="p-4 rounded-lg bg-surface-ground/40 border border-surface-border space-y-2.5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-semibold" :class="hasInheritedAuth ? 'text-dino-300' : 'text-amber-300'">
+            Herdando configurações de autenticação
+            <span v-if="inheritedCollectionName"> de "{{ inheritedCollectionName }}"</span>
+          </p>
+          <p v-if="hasInheritedAuth" class="text-[11px] text-bone-200">
+            Ativa: <strong class="text-bone-100">{{ inheritedAuthSummary.label }}</strong> — {{ inheritedAuthSummary.detail }}
+          </p>
+          <p v-else class="text-[11px] text-bone-200">
+            Nenhuma autenticação definida na coleção pai. Esta requisição será enviada sem autorização até que um token seja configurado na coleção.
+          </p>
+        </div>
+        <button
+          v-if="canOpenCollectionAuth"
+          type="button"
+          data-testid="auth-open-collection-btn"
+          class="px-2.5 py-1 text-[11px] font-semibold rounded-md border border-dino-500/40 bg-dino-500/10 hover:bg-dino-500/20 text-dino-300 transition-colors cursor-pointer shrink-0"
+          @click="openCollectionAuth"
+        >
+          {{ hasInheritedAuth ? 'Alterar na Coleção' : 'Configurar na Coleção' }}
+        </button>
+      </div>
     </div>
 
     <div v-else-if="authType === 'bearer'" class="flex flex-col gap-4 p-4 rounded-lg bg-surface-ground/40 border border-surface-border">

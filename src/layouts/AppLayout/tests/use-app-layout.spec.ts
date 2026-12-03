@@ -162,7 +162,12 @@ describe('useAppLayout', () => {
     if (realItem) {
       layout.handleSelectItem(realItem);
       expect(layout.tabs.value.some((t) => t.id === realItem.id)).toBe(true);
+      const realTab = layout.tabs.value.find((t) => t.id === realItem.id);
+      expect(realTab?.auth).toEqual({ type: 'inherit' });
     }
+
+    const detachedTab = layout.tabs.value.find((t) => t.id === 'custom-item-1');
+    expect(detachedTab?.auth).toEqual({ type: 'none' });
   });
 
   it('should compute customThemeStyles when a custom theme is selected', () => {
@@ -202,9 +207,17 @@ describe('useAppLayout', () => {
     updateSettings({ theme: 'custom-layout-test' });
     expect(layout.customThemeStyles.value['--color-surface-ground-rgb']).toBeDefined();
     expect(layout.customThemeStyles.value['--color-accent-rgb']).toBeDefined();
+    expect(document.documentElement.classList.contains('theme-custom-layout-test')).toBe(true);
+    expect(document.documentElement.style.getPropertyValue('--color-surface-ground-rgb')).toBe('17 34 51');
+
+    updateSettings({ theme: 'brachiosaurus-light', density: 'compact' });
+    expect(document.documentElement.classList.contains('theme-brachiosaurus-light')).toBe(true);
+    expect(document.documentElement.classList.contains('density-compact')).toBe(true);
+    expect(document.documentElement.style.getPropertyValue('--color-surface-ground-rgb')).toBe('');
 
     resetSettings();
     expect(layout.customThemeStyles.value).toEqual({});
+    expect(document.documentElement.classList.contains('theme-dino')).toBe(true);
   });
 
   it('manages command palette and environment manager events', () => {

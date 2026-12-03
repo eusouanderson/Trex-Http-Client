@@ -135,6 +135,7 @@ describe('useCollectionTree', () => {
     }
 
     const item1 = tree.addNewRequest(tempCol.id, 'Req Temp 1');
+    expect(item1.auth).toEqual({ type: 'inherit' });
     const item2 = tree.addNewRequest(tempCol.id, 'Req Temp 2');
 
     openTab({
@@ -472,7 +473,15 @@ describe('useCollectionTree', () => {
     expect(tree.contextMenuCollection.value?.id).toBe(col.id);
 
     const items = tree.contextMenuItems.value;
-    expect(items).toHaveLength(7);
+    expect(items).toHaveLength(8);
+
+    const authAction = items.find((i) => i.id === 'collection-auth');
+    expect(authAction).toBeDefined();
+    authAction?.action();
+    expect(tree.isCollectionSettingsOpen.value).toBe(true);
+    expect(tree.settingsCollection.value?.id).toBe(col.id);
+    tree.closeCollectionSettings();
+    expect(tree.isCollectionSettingsOpen.value).toBe(false);
 
     const runAction = items.find((i) => i.id === 'run-collection');
     runAction?.action();

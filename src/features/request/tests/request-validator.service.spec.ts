@@ -697,24 +697,43 @@ describe('RequestValidatorService', () => {
       );
     });
 
-    it('deve rejeitar autenticação inherit quando coleção pai tem auth none', () => {
+    it('deve aprovar autenticação inherit quando coleção pai existe com auth none ou indefinida', () => {
       const tab = createBaseTab({
         auth: { type: 'inherit' },
       });
-      const collection: Collection = {
+      const collectionWithNone: Collection = {
         id: 'col-1',
         name: 'Coleção Raiz',
         auth: { type: 'none' },
         items: [],
       };
+      const collectionWithoutAuth: Collection = {
+        id: 'col-2',
+        name: 'Coleção Sem Auth',
+        items: [],
+      };
 
-      const result = validator.validate(tab, { collection });
+      expect(validator.validate(tab, { collection: collectionWithNone }).isValid).toBe(true);
+      expect(validator.validate(tab, { collection: collectionWithoutAuth }).isValid).toBe(true);
+    });
 
-      expect(result.isValid).toBe(false);
-      expect(result.issues).toEqual(
+    it('deve validar campos e variáveis da autenticação herdada quando coleção pai possui auth configurada', () => {
+      const tab = createBaseTab({
+        auth: { type: 'inherit' },
+      });
+      const collectionInvalidBearer: Collection = {
+        id: 'col-invalid-bearer',
+        name: 'Coleção Inválida',
+        auth: { type: 'bearer', token: '', enabled: true },
+        items: [],
+      };
+
+      const invalidResult = validator.validate(tab, { collection: collectionInvalidBearer });
+      expect(invalidResult.isValid).toBe(false);
+      expect(invalidResult.issues).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            code: 'AUTH_INHERIT_PARENT_NOT_FOUND',
+            code: 'AUTH_BEARER_TOKEN_REQUIRED',
             category: 'auth',
           }),
         ]),

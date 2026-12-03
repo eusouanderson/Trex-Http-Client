@@ -62,7 +62,7 @@ class ShortcutRequestService implements IShortcutRequestService {
     const method = initial?.method ?? 'GET';
     const url = initial?.url ?? 'https://eusouanderson.github.io/Trex-Http-Client/get';
     const body = initial?.body ?? '';
-    const auth = initial?.auth ?? { type: 'none' };
+    const auth = initial?.auth ?? { type: 'inherit' };
     const testScript = initial?.testScript ?? '';
 
     const itemInput: CreateItemInput = {

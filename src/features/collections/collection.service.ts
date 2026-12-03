@@ -112,6 +112,12 @@ class CollectionService implements ICollectionService {
     this.syncRepository(collectionId);
   }
 
+  public applyInheritAuthToItems(collectionId: string): Collection {
+    const updated = this.entity.applyInheritAuthToItems(collectionId);
+    this.syncRepository(collectionId);
+    return updated;
+  }
+
   public exportCollection(collectionId: string): string {
     return this.entity.export(collectionId);
   }

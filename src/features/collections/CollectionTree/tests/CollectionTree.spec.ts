@@ -372,6 +372,20 @@ describe('CollectionTree Component', () => {
     expect(runnerModal.exists()).toBe(true);
     runnerModal.vm.$emit('close');
     await wrapper.vm.$nextTick();
+
+    const authBadgeBtn = wrapper.find('[data-testid="collection-auth-button"]');
+    expect(authBadgeBtn.exists()).toBe(true);
+    await authBadgeBtn.trigger('click');
+
+    const { collections, updateCollection } = (await import('../../use-collections')).useCollections();
+    const firstCol = collections.value[0];
+    if (firstCol) {
+      updateCollection(firstCol.id, {
+        auth: { type: 'bearer', token: 'col-tok', prefix: 'Bearer', enabled: true },
+      });
+      await wrapper.vm.$nextTick();
+      expect(authBadgeBtn.attributes('title')).toContain('Autorização da coleção ativa');
+    }
   }, 15000);
 });
 

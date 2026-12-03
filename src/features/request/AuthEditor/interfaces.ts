@@ -1,7 +1,8 @@
-import type { ComputedRef, Ref } from 'vue';
+import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue';
 import type {
   ApiKeyPlacement,
   AuthConfig,
+  AuthSummary,
   AuthType,
   CustomAuthConfig,
   OAuth2Config,
@@ -10,9 +11,22 @@ import type {
 interface AuthEditorProps {
   modelValue?: AuthConfig;
   inheritedAuth?: AuthConfig | null;
+  allowInherit?: boolean;
+  inheritedCollectionName?: string | null;
 }
 
-type AuthEditorEmits = (e: 'update:modelValue', value: AuthConfig) => void;
+type AuthEditorUpdateEmit = (e: 'update:modelValue', value: AuthConfig) => void;
+
+interface AuthEditorEmits {
+  (e: 'update:modelValue', value: AuthConfig): void;
+  (e: 'openCollectionAuth'): void;
+}
+
+interface AuthEditorOptions {
+  allowInherit?: MaybeRefOrGetter<boolean | undefined>;
+  inheritedCollectionName?: MaybeRefOrGetter<string | null | undefined>;
+  onOpenCollectionAuth?: () => void;
+}
 
 interface AuthTypeOption {
   type: AuthType;
@@ -22,11 +36,17 @@ interface AuthTypeOption {
 
 interface UseAuthEditorReturn {
   authTypeOptions: AuthTypeOption[];
+  availableAuthTypeOptions: ComputedRef<AuthTypeOption[]>;
   currentAuth: Ref<AuthConfig>;
   authType: ComputedRef<AuthType>;
   isSecretVisible: Ref<boolean>;
   inheritedAuth?: AuthConfig | null;
+  inheritedAuthSummary: ComputedRef<AuthSummary>;
+  hasInheritedAuth: ComputedRef<boolean>;
+  inheritedCollectionName: ComputedRef<string | null>;
+  canOpenCollectionAuth: ComputedRef<boolean>;
   toggleSecretVisibility: () => void;
+  openCollectionAuth: () => void;
   setAuthType: (type: AuthType) => void;
   updateBearerToken: (token: string, prefix?: string) => void;
   updateBasicAuth: (username: string, password: string) => void;
@@ -38,6 +58,8 @@ interface UseAuthEditorReturn {
 export type {
   AuthEditorProps,
   AuthEditorEmits,
+  AuthEditorUpdateEmit,
+  AuthEditorOptions,
   AuthTypeOption,
   UseAuthEditorReturn,
 };

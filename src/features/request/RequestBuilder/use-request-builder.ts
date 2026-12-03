@@ -1,20 +1,27 @@
 import { computed, ref, type ComputedRef } from 'vue';
 import type { HttpMethod } from '../../../core/http/interfaces';
+import { AuthSummaryService } from '../../../core/security';
+import type { AuthConfig } from '../../../core/security/interfaces';
+import { openCollectionSettings, useCollections } from '../../collections';
+import type { Collection } from '../../collections/interfaces';
 import type { BodyType } from '../interfaces';
 import { useRequest } from '../use-request';
 import type { RequestTabCategory } from './interfaces';
 
-import type { AuthConfig } from '../../../core/security/interfaces';
-
 const activeCategoryState = ref<RequestTabCategory>('params');
+const authSummaryService = new AuthSummaryService();
 
 interface UseRequestBuilderReturn {
   logoSrc: string;
   activeCategory: typeof activeCategoryState;
   activeTab: ReturnType<typeof useRequest>['activeTab'];
+  inheritedAuth: ComputedRef<AuthConfig | null>;
+  inheritedCollectionName: ComputedRef<string | null>;
+  hasEffectiveAuth: ComputedRef<boolean>;
   isLoading: ReturnType<typeof useRequest>['isLoading'];
   validationIssues: ReturnType<typeof useRequest>['validationIssues'];
   hasUrlError: ComputedRef<boolean>;
+  openParentCollectionAuth: () => void;
   clearValidationIssues: () => void;
   setCategory: (cat: RequestTabCategory) => void;
   setMethod: (method: HttpMethod) => void;
@@ -48,6 +55,34 @@ const useRequestBuilder = (onSent?: () => void): UseRequestBuilderReturn => {
     removeHeader,
     sendRequest,
   } = useRequest();
+  const { collections } = useCollections();
+
+  const parentCollection = computed<Collection | null>(() => {
+    const colId = activeTab.value?.collectionId;
+    if (typeof colId !== 'string' || colId.length === 0) {
+      return null;
+    }
+    return collections.value.find((c) => c.id === colId) ?? null;
+  });
+
+  const inheritedAuth = computed<AuthConfig | null>(() => {
+    return parentCollection.value?.auth ?? null;
+  });
+
+  const inheritedCollectionName = computed<string | null>(() => {
+    return parentCollection.value?.name ?? null;
+  });
+
+  const hasEffectiveAuth = computed<boolean>(() => {
+    const auth = activeTab.value?.auth;
+    if (!auth || auth.type === 'none') {
+      return false;
+    }
+    if (auth.type === 'inherit') {
+      return authSummaryService.summarize(inheritedAuth.value).isConfigured;
+    }
+    return true;
+  });
 
   const hasUrlError = computed<boolean>(() => {
     return validationIssues.value.some((issue) => issue.category === 'url' || issue.field === 'url');
@@ -105,13 +140,23 @@ const useRequestBuilder = (onSent?: () => void): UseRequestBuilderReturn => {
     createTab();
   };
 
+  const openParentCollectionAuth = (): void => {
+    if (parentCollection.value) {
+      openCollectionSettings(parentCollection.value.id);
+    }
+  };
+
   return {
     logoSrc,
     activeCategory: activeCategoryState,
     activeTab,
+    inheritedAuth,
+    inheritedCollectionName,
+    hasEffectiveAuth,
     isLoading,
     validationIssues,
     hasUrlError,
+    openParentCollectionAuth,
     clearValidationIssues,
     setCategory,
     setMethod,

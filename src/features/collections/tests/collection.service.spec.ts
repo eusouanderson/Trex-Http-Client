@@ -293,4 +293,32 @@ describe('CollectionService', () => {
       { key: 'host', value: 'postman.dev', enabled: true },
     ]);
   });
+
+  it('should apply inherit auth to all requests in collection and persist to repository', () => {
+    const savedCollections: Collection[] = [];
+    const mockRepo = {
+      load: () => Promise.resolve(),
+      getAll: () => savedCollections,
+      getById: (id: string) => savedCollections.find((c) => c.id === id) ?? null,
+      save: (c: Collection) => {
+        const idx = savedCollections.findIndex((item) => item.id === c.id);
+        if (idx >= 0) {
+          savedCollections[idx] = c;
+        } else {
+          savedCollections.push(c);
+        }
+      },
+      delete: () => undefined,
+      reorder: () => undefined,
+    };
+
+    const s = new CollectionService([], mockRepo);
+    const col = s.createCollection('Shared Auth');
+    s.addItem(col.id, { name: 'Req A', type: 'request', auth: { type: 'none' } });
+    s.addItem(col.id, { name: 'Req B', type: 'request' });
+
+    const updated = s.applyInheritAuthToItems(col.id);
+    expect(updated.items.every((item) => item.auth?.type === 'inherit')).toBe(true);
+    expect(savedCollections[0]?.items.every((item) => item.auth?.type === 'inherit')).toBe(true);
+  });
 });

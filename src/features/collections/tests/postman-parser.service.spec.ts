@@ -206,4 +206,69 @@ describe('PostmanParserService', () => {
     expect(result.items[0]?.body).toBe(JSON.stringify({ field1: 'value1', novalue: '' }, null, 2));
     expect(result.items[1]?.body).toBe('');
   });
+
+  it('should extract collection, folder, request, and noauth configurations', () => {
+    const postmanJson = {
+      info: { name: 'Auth Collection' },
+      auth: {
+        type: 'bearer',
+        bearer: [{ key: 'token', value: '{{col_token}}' }],
+      },
+      item: [
+        {
+          name: 'Inherits Collection Auth',
+          request: {
+            method: 'GET',
+            url: 'https://api.example.com/inherit',
+          },
+        },
+        {
+          name: 'Public NoAuth',
+          request: {
+            method: 'GET',
+            url: 'https://api.example.com/public',
+            auth: { type: 'noauth' },
+          },
+        },
+        {
+          name: 'Scoped Folder',
+          auth: {
+            type: 'apikey',
+            apikey: [
+              { key: 'key', value: 'X-Folder-Key' },
+              { key: 'value', value: 'folder-secret' },
+            ],
+          },
+          item: [
+            {
+              name: 'Child Inheriting Folder',
+              request: {
+                method: 'POST',
+                url: 'https://api.example.com/folder-child',
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    const parser = new PostmanParserService();
+    const result = parser.parse(JSON.stringify(postmanJson));
+
+    expect(result.auth).toEqual({
+      type: 'bearer',
+      token: '{{col_token}}',
+      prefix: 'Bearer',
+      enabled: true,
+    });
+    expect(result.items[0]?.auth).toBeUndefined();
+    expect(result.items[1]?.auth).toEqual({ type: 'none' });
+    expect(result.items[2]?.auth).toEqual({
+      type: 'apiKey',
+      key: 'X-Folder-Key',
+      value: 'folder-secret',
+      addTo: 'header',
+      enabled: true,
+    });
+  });
 });

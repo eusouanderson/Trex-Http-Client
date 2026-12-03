@@ -3,6 +3,7 @@ import { Pane, Splitpanes } from 'splitpanes';
 import { VueDraggable } from 'vue-draggable-plus';
 import { Braces, Menu, Settings, Terminal, X } from 'lucide-vue-next';
 import CollectionTree from '../../features/collections/CollectionTree/index.vue';
+import { CollectionSettingsDrawer } from '../../features/collections';
 import {
   EnvironmentManagerModal,
   EnvironmentQuickDrawer,
@@ -47,6 +48,9 @@ const {
   closeCurlDrawer,
   isCommandPaletteOpen,
   closeCommandPalette,
+  isCollectionSettingsOpen,
+  settingsTargetCollection,
+  closeCollectionSettings,
 } = useAppLayout();
 </script>
 
@@ -242,6 +246,11 @@ const {
       @open-manager="openEnvironmentManager"
     />
     <curl-drawer :is-open="isCurlDrawerOpen" @close="closeCurlDrawer" />
+    <collection-settings-drawer
+      :is-open="isCollectionSettingsOpen"
+      :collection="settingsTargetCollection"
+      @close="closeCollectionSettings"
+    />
     <command-palette :is-open="isCommandPaletteOpen" @close="closeCommandPalette" />
     <pwa-update-notification />
   </div>

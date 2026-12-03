@@ -1,11 +1,20 @@
 import type { ComputedRef, Ref } from 'vue';
 import { computed, ref, watch } from 'vue';
-import { Copy, Download, Eraser, Pencil, Plus, Rocket, Trash2 } from 'lucide-vue-next';
+import { Copy, Download, Eraser, Pencil, Plus, Rocket, ShieldCheck, Trash2 } from 'lucide-vue-next';
+import { AuthSummaryService } from '../../../core/security';
 import { useRequest } from '../../request';
 import type { Collection, CollectionItem } from '../interfaces';
+import {
+  closeCollectionSettings,
+  isCollectionSettingsOpen,
+  openCollectionSettings,
+  settingsCollection,
+} from '../CollectionSettingsDrawer';
 import { useCollections } from '../use-collections';
 import { useEnvironments } from '../../environments/use-environments';
 import type { ContextMenuItem } from '../../../shared/ui/ContextMenu';
+
+const authSummaryService = new AuthSummaryService();
 
 const expandedSet = ref<Set<string>>(new Set(['col-default-trex']));
 const searchQueryState = ref<string>('');
@@ -52,6 +61,11 @@ interface UseCollectionTreeReturn {
   runnerModalCollection: Ref<Collection | null>;
   openRunnerModal: (collection: Collection) => void;
   closeRunnerModal: () => void;
+  isCollectionSettingsOpen: ComputedRef<boolean>;
+  settingsCollection: ComputedRef<Collection | null>;
+  openCollectionSettings: (collectionId: string) => void;
+  closeCollectionSettings: () => void;
+  hasCollectionAuth: (collection: Collection) => boolean;
   duplicateCol: (collectionId: string) => void;
   clearStatusesCol: (collectionId: string) => void;
   exportCol: (collectionId: string) => void;
@@ -152,6 +166,7 @@ const useCollectionTree = (
       type: 'request',
       method: 'GET',
       url: 'https://eusouanderson.github.io/Trex-Http-Client/get',
+      auth: { type: 'inherit' },
     });
     const updated = new Set(expandedSet.value);
     updated.add(colId);
@@ -336,6 +351,10 @@ const useCollectionTree = (
     runnerModalCollection.value = null;
   };
 
+  const hasCollectionAuth = (collection: Collection): boolean => {
+    return authSummaryService.summarize(collection.auth).isConfigured;
+  };
+
   const duplicateCol = (collectionId: string): void => {
     const duplicated = duplicateCollection(collectionId);
     const updated = new Set(expandedSet.value);
@@ -376,6 +395,14 @@ const useCollectionTree = (
     }
 
     return [
+      {
+        id: 'collection-auth',
+        label: 'Autorização / Configurar',
+        icon: ShieldCheck,
+        action: () => {
+          openCollectionSettings(col.id);
+        },
+      },
       {
         id: 'run-collection',
         label: 'Executar Coleção',
@@ -476,6 +503,11 @@ const useCollectionTree = (
     runnerModalCollection,
     openRunnerModal,
     closeRunnerModal,
+    isCollectionSettingsOpen,
+    settingsCollection,
+    openCollectionSettings,
+    closeCollectionSettings,
+    hasCollectionAuth,
     duplicateCol,
     clearStatusesCol,
     exportCol,

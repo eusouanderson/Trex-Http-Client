@@ -326,4 +326,47 @@ describe('CollectionRunnerService', () => {
     expect(report.failed).toBe(1);
     expect(report.items[0]?.error).toBe('Erro de validação preventiva');
   });
+
+  it('should inherit collection auth for requests without explicit auth and respect explicit none override', async () => {
+    mockFetch
+      .mockResolvedValueOnce(new Response('OK', { status: 200, statusText: 'OK' }))
+      .mockResolvedValueOnce(new Response('OK', { status: 200, statusText: 'OK' }));
+
+    const col: Collection = {
+      id: 'col-shared-auth',
+      name: 'Shared Auth Col',
+      auth: {
+        type: 'bearer',
+        token: 'col-shared-jwt',
+        prefix: 'Bearer',
+        enabled: true,
+      },
+      items: [
+        {
+          id: 'req-default-inherit',
+          name: 'Default Inherit',
+          type: 'request',
+          method: 'GET',
+          url: 'https://api.dino.dev/private',
+        },
+        {
+          id: 'req-explicit-none',
+          name: 'Public Endpoint',
+          type: 'request',
+          method: 'GET',
+          url: 'https://api.dino.dev/public',
+          auth: { type: 'none' },
+        },
+      ],
+    };
+
+    const report = await runner.run(col);
+    expect(report.passed).toBe(2);
+
+    const firstHeaders = mockFetch.mock.calls[0]?.[1]?.headers as Record<string, string> | undefined;
+    const secondHeaders = mockFetch.mock.calls[1]?.[1]?.headers as Record<string, string> | undefined;
+
+    expect(firstHeaders?.Authorization).toBe('Bearer col-shared-jwt');
+    expect(secondHeaders?.Authorization).toBeUndefined();
+  });
 });
