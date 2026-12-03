@@ -66,7 +66,7 @@ class CollectionRunnerService implements ICollectionRunnerService {
       headers,
       bodyType: item.body !== undefined && item.body.length > 0 ? 'json' : 'none',
       body: item.body ?? '',
-      auth: item.auth ?? { type: 'none' },
+      auth: item.auth ?? { type: 'inherit' },
       testScript: item.testScript ?? '',
       collectionId,
       isDirty: false,

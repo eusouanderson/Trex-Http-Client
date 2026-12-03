@@ -47,14 +47,14 @@ const {
               'bg-blue-500/15 text-blue-300 border-blue-500/30': activeTab.method === 'PUT',
               'bg-purple-500/15 text-purple-300 border-purple-500/30': activeTab.method === 'PATCH',
               'bg-magma-500/15 text-magma-300 border-magma-500/30': activeTab.method === 'DELETE',
-              'bg-surface-card text-fossil-300 border-surface-border':
+              'bg-surface-card text-bone-200 border-surface-border':
                 activeTab.method === 'HEAD' || activeTab.method === 'OPTIONS',
             }"
           >
             {{ activeTab.method }}
           </span>
 
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-md bg-surface-ground border border-surface-border text-fossil-300 truncate">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-md bg-surface-ground border border-surface-border text-bone-200 truncate">
             <app-icon :icon="Globe" size="xs" class="text-dino-400" />
             <span class="truncate">{{ activeEnvironmentName }}</span>
           </span>
@@ -68,7 +68,7 @@ const {
             :class="
               isMultiline
                 ? 'bg-dino-500/15 text-dino-300 border-dino-500/40'
-                : 'bg-surface-ground text-fossil-300 border-surface-border hover:text-bone-100'
+                : 'bg-surface-ground text-bone-200 border-surface-border hover:text-bone-100'
             "
             @click="toggleMultiline"
           >
@@ -83,7 +83,7 @@ const {
             :class="
               maskSecrets
                 ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
-                : 'bg-surface-ground text-fossil-300 border-surface-border hover:text-bone-100'
+                : 'bg-surface-ground text-bone-200 border-surface-border hover:text-bone-100'
             "
             @click="toggleMaskSecrets"
           >
@@ -95,7 +95,7 @@ const {
 
       <div class="relative rounded-xl border border-surface-border bg-surface-ground overflow-hidden shadow-inner">
         <div class="flex items-center justify-between px-3 py-2 border-b border-surface-border/70 bg-surface-card/50">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-fossil-400">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-bone-200">
             Shell / cURL
           </span>
 
@@ -130,11 +130,11 @@ const {
     </div>
 
     <div v-else class="flex flex-col items-center justify-center h-full p-8 text-center space-y-3">
-      <div class="w-12 h-12 rounded-xl bg-surface-ground border border-surface-border flex items-center justify-center text-fossil-400">
+      <div class="w-12 h-12 rounded-xl bg-surface-ground border border-surface-border flex items-center justify-center text-bone-200">
         <app-icon :icon="Terminal" size="xl" />
       </div>
       <h3 class="text-sm font-bold text-bone-100">Nenhuma requisição selecionada</h3>
-      <p class="text-xs text-fossil-400 max-w-xs">
+      <p class="text-xs text-bone-200 max-w-xs">
         Abra ou selecione uma requisição para visualizar e copiar o comando cURL correspondente.
       </p>
     </div>

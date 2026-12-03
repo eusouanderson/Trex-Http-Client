@@ -73,6 +73,7 @@ interface ICollectionService {
   reorderCollections(collections: Collection[]): void;
   duplicateCollection(collectionId: string): Collection;
   clearCollectionStatuses(collectionId: string): void;
+  applyInheritAuthToItems(collectionId: string): Collection;
   exportCollection(collectionId: string): string;
   importCollection(jsonString: string): {
     collection: Collection;
@@ -185,17 +186,35 @@ interface PostmanBody {
   urlencoded?: PostmanUrlEncoded[];
 }
 
+interface PostmanAuthAttribute {
+  key?: string;
+  value?: unknown;
+  type?: string;
+}
+
+type PostmanAuthParams = PostmanAuthAttribute[] | Record<string, unknown>;
+
+interface PostmanAuth {
+  type?: string;
+  bearer?: PostmanAuthParams;
+  basic?: PostmanAuthParams;
+  apikey?: PostmanAuthParams;
+  oauth2?: PostmanAuthParams;
+}
+
 interface PostmanRequest {
   method?: string;
   url?: string | PostmanUrl;
   header?: PostmanHeader[];
   body?: PostmanBody;
+  auth?: PostmanAuth;
 }
 
 interface PostmanItem {
   name?: string;
   item?: PostmanItem[];
   request?: PostmanRequest;
+  auth?: PostmanAuth;
 }
 
 interface PostmanInfo {
@@ -212,6 +231,7 @@ interface PostmanCollection {
   info?: PostmanInfo;
   item?: PostmanItem[];
   variable?: PostmanVariable[];
+  auth?: PostmanAuth;
 }
 
 
@@ -248,6 +268,6 @@ interface RawTrexCollection {
 
 export type {
   Collection, CollectionItem, CollectionItemType, CollectionRunItemResult, CollectionRunItemTestResult, CollectionRunReport, CreateItemInput, GenericCollectionProbe, ICollectionParserService, ICollectionRunnerService, ICollectionService,
-  ILocalCollectionRepository, ParsedCollectionItem, ParsedCollectionResult, ParsedCollectionVariable, PostmanBody, PostmanCollection, PostmanHeader, PostmanInfo, PostmanItem, PostmanRequest, PostmanUrl, PostmanUrlEncoded, PostmanVariable, RawTrexCollection, RawTrexItem, TrexInfo
+  ILocalCollectionRepository, ParsedCollectionItem, ParsedCollectionResult, ParsedCollectionVariable, PostmanAuth, PostmanAuthAttribute, PostmanAuthParams, PostmanBody, PostmanCollection, PostmanHeader, PostmanInfo, PostmanItem, PostmanRequest, PostmanUrl, PostmanUrlEncoded, PostmanVariable, RawTrexCollection, RawTrexItem, TrexInfo
 };
 

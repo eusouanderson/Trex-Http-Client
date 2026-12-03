@@ -6,6 +6,7 @@ import { CustomAuthProvider } from './providers/custom-auth.provider';
 import { NoAuthProvider } from './providers/no-auth.provider';
 import { OAuth2Provider } from './providers/oauth2.provider';
 import { SecretsMaskerService } from './secrets-masker.service';
+import { AuthSummaryService } from './auth-summary.service';
 
 const createDefaultAuthRegistry = (): AuthRegistry => {
   const registry = new AuthRegistry();
@@ -29,5 +30,6 @@ export {
   CustomAuthProvider,
   OAuth2Provider,
   SecretsMaskerService,
+  AuthSummaryService,
 };
 

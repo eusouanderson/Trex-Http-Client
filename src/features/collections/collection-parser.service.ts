@@ -34,6 +34,7 @@ class CollectionParserService implements ICollectionParserService {
       const parsed = this.postmanParser.parse(jsonString);
       return {
         name: parsed.name,
+        auth: parsed.auth,
         items: parsed.items,
         variables: parsed.variables,
         format: 'postman',

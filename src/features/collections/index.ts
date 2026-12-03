@@ -1,7 +1,15 @@
 import CollectionTree from './CollectionTree/index.vue';
+import {
+  CollectionSettingsDrawer,
+  closeCollectionSettings,
+  isCollectionSettingsOpen,
+  openCollectionSettings,
+  settingsCollection,
+} from './CollectionSettingsDrawer';
 import { CollectionEntity } from './collection.entity';
 import { CollectionService } from './collection.service';
 import { CollectionRepository } from './collection.repository';
+import { PostmanAuthMapperService } from './postman-auth-mapper.service';
 import { PostmanParserService } from './postman-parser.service';
 import { TrexParserService } from './trex-parser.service';
 import { CollectionParserService } from './collection-parser.service';
@@ -25,6 +33,12 @@ export {
   CollectionService,
   CollectionRepository,
   CollectionTree,
+  CollectionSettingsDrawer,
+  openCollectionSettings,
+  closeCollectionSettings,
+  isCollectionSettingsOpen,
+  settingsCollection,
+  PostmanAuthMapperService,
   PostmanParserService,
   TrexParserService,
   CollectionParserService,

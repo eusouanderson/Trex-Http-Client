@@ -1,7 +1,12 @@
 import type { ComputedRef, Ref } from 'vue';
-import { computed, ref } from 'vue';
-import { useCollections } from '../../features/collections';
-import type { CollectionItem } from '../../features/collections/interfaces';
+import { computed, ref, watch } from 'vue';
+import {
+  closeCollectionSettings,
+  isCollectionSettingsOpen,
+  settingsCollection,
+  useCollections,
+} from '../../features/collections';
+import type { Collection, CollectionItem } from '../../features/collections/interfaces';
 import { useRequest } from '../../features/request';
 import { useSettings } from '../../features/settings';
 import { useShortcuts } from '../../features/shortcuts';
@@ -51,6 +56,9 @@ interface UseAppLayoutReturn {
   closeCurlDrawer: () => void;
   isCommandPaletteOpen: Ref<boolean>;
   closeCommandPalette: () => void;
+  isCollectionSettingsOpen: ComputedRef<boolean>;
+  settingsTargetCollection: ComputedRef<Collection | null>;
+  closeCollectionSettings: () => void;
 }
 
 const useAppLayout = (): UseAppLayoutReturn => {
@@ -84,6 +92,14 @@ const useAppLayout = (): UseAppLayoutReturn => {
     }
     return themeStyleService.getThemeStyle(current);
   });
+
+  watch(
+    [() => settings.value.theme, () => settings.value.density, customThemeStyles],
+    ([theme, density, styles]) => {
+      themeStyleService.syncDocumentTheme(theme, density, styles);
+    },
+    { immediate: true, flush: 'sync' },
+  );
 
   const sidebarPanelClass = computed<string>(() => {
     return settings.value.panelLayout === 'separated'
@@ -180,7 +196,7 @@ const useAppLayout = (): UseAppLayoutReturn => {
       headers: headersList,
       bodyType: hasBody ? 'json' : 'none',
       body: item.body ?? '',
-      auth: item.auth ? { ...item.auth } : { type: 'none' },
+      auth: item.auth ? { ...item.auth } : (parentCol ? { type: 'inherit' } : { type: 'none' }),
       testScript: item.testScript ?? '',
       isDirty: false,
     });
@@ -264,6 +280,9 @@ const useAppLayout = (): UseAppLayoutReturn => {
     closeCurlDrawer,
     isCommandPaletteOpen,
     closeCommandPalette,
+    isCollectionSettingsOpen,
+    settingsTargetCollection: settingsCollection,
+    closeCollectionSettings,
   };
 };
 

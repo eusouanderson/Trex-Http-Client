@@ -175,5 +175,38 @@ describe('AuthEditor Component', () => {
     });
     expect(wrapper.text()).toContain('Nenhum cabeçalho ou parâmetro de autenticação');
   });
+
+  it('should display inherited auth summary, hide inherit option when disallowed, and emit openCollectionAuth', async () => {
+    const wrapper = mount(AuthEditor, {
+      props: {
+        modelValue: { type: 'inherit' },
+        inheritedAuth: { type: 'bearer', token: '{{jwt}}', prefix: 'Bearer', enabled: true },
+        inheritedCollectionName: 'Coleção API',
+      },
+    });
+
+    expect(wrapper.text()).toContain('Coleção API');
+    expect(wrapper.text()).toContain('Bearer Token');
+
+    const configureBtn = wrapper.find('[data-testid="auth-open-collection-btn"]');
+    expect(configureBtn.exists()).toBe(true);
+    await configureBtn.trigger('click');
+    expect(wrapper.emitted('openCollectionAuth')).toBeDefined();
+
+    await wrapper.setProps({
+      inheritedAuth: { type: 'none' },
+      inheritedCollectionName: 'Coleção Sem Auth',
+    });
+    expect(wrapper.text()).toContain('Configurar na Coleção');
+
+    await wrapper.setProps({
+      inheritedAuth: { type: 'none' },
+      allowInherit: false,
+      modelValue: { type: 'none' },
+    });
+
+    const optionValues = wrapper.findAll('select option').map((o) => o.attributes('value'));
+    expect(optionValues).not.toContain('inherit');
+  });
 });
 

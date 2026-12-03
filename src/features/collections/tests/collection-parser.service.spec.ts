@@ -8,6 +8,10 @@ describe('CollectionParserService', () => {
         name: 'Postman Sample',
         schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
       },
+      auth: {
+        type: 'bearer',
+        bearer: [{ key: 'token', value: 'postman-col-jwt' }],
+      },
       item: [
         {
           name: 'Request 1',
@@ -27,6 +31,12 @@ describe('CollectionParserService', () => {
 
     expect(result.format).toBe('postman');
     expect(result.name).toBe('Postman Sample');
+    expect(result.auth).toEqual({
+      type: 'bearer',
+      token: 'postman-col-jwt',
+      prefix: 'Bearer',
+      enabled: true,
+    });
     expect(result.items).toHaveLength(1);
     expect(result.items[0]?.name).toBe('Request 1');
     expect(result.variables).toEqual([

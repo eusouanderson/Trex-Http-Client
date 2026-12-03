@@ -401,8 +401,7 @@ class RequestValidatorService implements IRequestValidatorService {
     }
 
     if (auth.type === 'inherit') {
-      const parentAuth = context?.collection?.auth;
-      if (!parentAuth || parentAuth.type === 'none' || parentAuth.type === 'inherit') {
+      if (!context?.collection) {
         issues.push(
           this.createIssue(
             'AUTH_INHERIT_PARENT_NOT_FOUND',
@@ -412,6 +411,12 @@ class RequestValidatorService implements IRequestValidatorService {
             'auth',
           ),
         );
+        return;
+      }
+
+      const parentAuth = context.collection.auth;
+      if (parentAuth && parentAuth.type !== 'none' && parentAuth.type !== 'inherit') {
+        this.validateAuth({ ...tab, auth: parentAuth }, context, issues);
       }
     }
   }

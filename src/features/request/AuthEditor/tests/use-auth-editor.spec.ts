@@ -116,5 +116,41 @@ describe('useAuthEditor', () => {
     updateCustom({ headers: [{ id: '9', key: 'h', value: 'v', enabled: true }] });
     expect(state.emitted?.type).toBe('custom');
   });
+
+  it('should filter out inherit option when allowInherit is false and summarize inherited auth', () => {
+    let collectionAuthTriggered = false;
+    const editorWithoutInherit = useAuthEditor(
+      { type: 'bearer', token: 'abc', enabled: true },
+      null,
+      undefined,
+      { allowInherit: false },
+    );
+    expect(editorWithoutInherit.availableAuthTypeOptions.value.some((opt) => opt.type === 'inherit')).toBe(false);
+    expect(editorWithoutInherit.canOpenCollectionAuth.value).toBe(false);
+
+    const editorWithInherit = useAuthEditor(
+      { type: 'inherit' },
+      { type: 'bearer', token: '{{jwt}}', prefix: 'Bearer', enabled: true },
+      undefined,
+      {
+        allowInherit: true,
+        inheritedCollectionName: 'API Dino',
+        onOpenCollectionAuth: () => {
+          collectionAuthTriggered = true;
+        },
+      },
+    );
+
+    expect(editorWithInherit.availableAuthTypeOptions.value.some((opt) => opt.type === 'inherit')).toBe(true);
+    expect(editorWithInherit.hasInheritedAuth.value).toBe(true);
+    expect(editorWithInherit.inheritedAuthSummary.value).toEqual({
+      label: 'Bearer Token',
+      detail: 'Prefixo Bearer configurado',
+      isConfigured: true,
+    });
+    expect(editorWithInherit.canOpenCollectionAuth.value).toBe(true);
+    editorWithInherit.openCollectionAuth();
+    expect(collectionAuthTriggered).toBe(true);
+  });
 });
 
