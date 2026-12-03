@@ -111,5 +111,6 @@ describe('EnvironmentQuickDrawer Component', () => {
     await manageBtn.trigger('click');
     expect(wrapper.emitted('openManager')).toBeDefined();
     expect(wrapper.emitted('close')).toBeDefined();
+    expect(wrapper.html()).not.toContain('fossil-');
   });
 });

@@ -36,7 +36,7 @@ const {
           ? 'border-dino-400 text-bone-100 shadow-sm'
           : activeEnvironment
             ? 'border-dino-500/40 text-bone-100 hover:border-dino-400/70'
-            : 'border-surface-border text-fossil-300 hover:border-surface-hover'
+            : 'border-surface-border text-bone-200 hover:border-surface-hover'
       "
       @click="toggleDropdown"
     >
@@ -45,30 +45,30 @@ const {
         :class="
           activeEnvironment
             ? 'bg-dino-400 shadow-[0_0_6px_rgb(var(--color-accent-rgb)/0.65)]'
-            : 'bg-fossil-600'
+            : 'bg-bone-200/35'
         "
       />
       <app-icon
         :icon="Globe"
         size="xs"
-        :class="activeEnvironment ? 'text-dino-400' : 'text-fossil-400'"
+        :class="activeEnvironment ? 'text-dino-400' : 'text-bone-200'"
       />
       <span
         class="truncate flex-1 text-left"
-        :class="activeEnvironment ? 'font-medium text-bone-100' : 'text-fossil-400'"
+        :class="activeEnvironment ? 'font-medium text-bone-100' : 'text-bone-200'"
       >
         {{ activeLabel }}
       </span>
       <span
         v-if="activeEnvironment"
-        class="text-[10px] font-mono px-1.5 rounded bg-surface-panel text-fossil-400 border border-surface-border/60 shrink-0"
+        class="text-[10px] font-mono px-1.5 rounded bg-surface-panel text-bone-200 border border-surface-border/60 shrink-0"
       >
         {{ activeEnvironment.variables.length }}
       </span>
       <app-icon
         :icon="ChevronDown"
         size="xs"
-        class="transition-transform duration-150 text-fossil-400"
+        class="transition-transform duration-150 text-bone-200"
         :class="isOpen ? 'rotate-180 text-dino-400' : ''"
       />
     </button>
@@ -97,12 +97,12 @@ const {
           :class="
             activeEnvironment === null
               ? 'text-bone-100 bg-surface-hover/70 font-medium'
-              : 'text-fossil-400 hover:text-bone-100 hover:bg-surface-hover/50'
+              : 'text-bone-200 hover:text-bone-100 hover:bg-surface-hover/50'
           "
           @click="handleSelectEnvironment('none')"
         >
           <div class="flex items-center gap-2 truncate">
-            <span class="w-2 h-2 rounded-full bg-fossil-600 shrink-0" />
+            <span class="w-2 h-2 rounded-full bg-bone-200/35 shrink-0" />
             <span class="truncate">Sem Ambiente</span>
           </div>
           <app-icon v-if="activeEnvironment === null" :icon="Check" size="xs" class="text-dino-400" />
@@ -110,7 +110,7 @@ const {
 
         <div class="my-1 border-t border-surface-border/60" />
 
-        <div class="px-3 py-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-fossil-500">
+        <div class="px-3 py-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-bone-200/70">
           <span>Ambientes</span>
           <span class="font-mono">{{ environments.length }}</span>
         </div>
@@ -134,12 +134,12 @@ const {
             <div class="flex items-center gap-2 truncate min-w-0">
               <span
                 class="w-2 h-2 rounded-full shrink-0"
-                :class="activeEnvironment?.id === env.id ? 'bg-dino-400' : 'bg-fossil-500'"
+                :class="activeEnvironment?.id === env.id ? 'bg-dino-400' : 'bg-bone-200/40'"
               />
               <span class="truncate">{{ env.name }}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-mono text-fossil-400 bg-surface-ground/70 px-1.5 rounded border border-surface-border/50">
+              <span class="text-[10px] font-mono text-bone-200 bg-surface-ground/70 px-1.5 rounded border border-surface-border/50">
                 {{ env.variables.length }}
               </span>
               <app-icon
@@ -153,7 +153,7 @@ const {
 
           <div
             v-if="environments.length === 0"
-            class="px-3 py-2 text-[11px] text-fossil-500 text-center"
+            class="px-3 py-2 text-[11px] text-bone-200/70 text-center"
           >
             Nenhum ambiente criado
           </div>

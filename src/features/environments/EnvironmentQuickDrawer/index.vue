@@ -71,13 +71,13 @@ const {
           :class="
             activeEnvironment?.id === env.id
               ? 'bg-dino-500/15 text-dino-300 border-dino-500/40 font-semibold'
-              : 'bg-surface-ground/70 text-fossil-300 border-surface-border hover:bg-surface-hover hover:text-bone-100'
+              : 'bg-surface-ground/70 text-bone-200 border-surface-border hover:bg-surface-hover hover:text-bone-100'
           "
           @click="selectEnvironment(env.id)"
         >
           <span
             class="w-1.5 h-1.5 rounded-full shrink-0"
-            :class="activeEnvironment?.id === env.id ? 'bg-dino-400' : 'bg-fossil-500'"
+            :class="activeEnvironment?.id === env.id ? 'bg-dino-400' : 'bg-bone-200/40'"
           />
           <span>{{ env.name }}</span>
         </button>
@@ -91,12 +91,12 @@ const {
               type="text"
               aria-label="Filtrar variáveis do ambiente"
               placeholder="Filtrar chave ou valor..."
-              class="w-full bg-surface-ground border border-surface-border rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone-100 placeholder-fossil-500 focus:outline-none focus:border-dino-400"
+              class="w-full bg-surface-ground border border-surface-border rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone-100 placeholder-bone-200/60 focus:outline-none focus:border-dino-400"
             />
             <app-icon
               :icon="Search"
               size="xs"
-              class="absolute left-2.5 top-2.5 text-fossil-500 pointer-events-none"
+              class="absolute left-2.5 top-2.5 text-bone-200/70 pointer-events-none"
             />
           </div>
 
@@ -105,7 +105,7 @@ const {
             data-testid="quick-env-toggle-all-masks"
             :title="areAllMasked ? 'Mostrar todos os valores' : 'Ocultar todos os valores'"
             aria-label="Alternar visibilidade de todas as variáveis"
-            class="px-2.5 py-1.5 text-xs rounded-lg border border-surface-border bg-surface-ground hover:bg-surface-hover text-fossil-300 hover:text-bone-100 transition-colors cursor-pointer inline-flex items-center gap-1 shrink-0"
+            class="px-2.5 py-1.5 text-xs rounded-lg border border-surface-border bg-surface-ground hover:bg-surface-hover text-bone-200 hover:text-bone-100 transition-colors cursor-pointer inline-flex items-center gap-1 shrink-0"
             @click="toggleAllMasks"
           >
             <app-icon :icon="areAllMasked ? Eye : EyeOff" size="sm" />
@@ -146,7 +146,7 @@ const {
                 type="text"
                 aria-label="Nome da variável"
                 placeholder="nome_da_chave"
-                class="flex-1 min-w-0 bg-surface-panel/70 border border-transparent hover:border-surface-border focus:border-dino-400 rounded-md px-2 py-1 text-xs font-mono font-semibold text-dino-300 placeholder-fossil-600 focus:outline-none"
+                class="flex-1 min-w-0 bg-surface-panel/70 border border-transparent hover:border-surface-border focus:border-dino-400 rounded-md px-2 py-1 text-xs font-mono font-semibold text-dino-300 placeholder-bone-200/50 focus:outline-none"
                 @input="updateVariable(v.id, 'key', ($event.target as HTMLInputElement).value)"
               />
 
@@ -154,7 +154,7 @@ const {
                 type="button"
                 title="Copiar {{chave}}"
                 aria-label="Copiar referência da variável"
-                class="p-1 text-fossil-400 hover:text-dino-300 hover:bg-surface-hover rounded-md transition-colors cursor-pointer inline-flex items-center shrink-0"
+                class="p-1 text-bone-200 hover:text-dino-300 hover:bg-surface-hover rounded-md transition-colors cursor-pointer inline-flex items-center shrink-0"
                 @click="copyVariableToken(v.id, v.key)"
               >
                 <app-icon
@@ -168,7 +168,7 @@ const {
                 type="button"
                 :title="isVariableMasked(v.id) ? 'Mostrar valor' : 'Ocultar valor'"
                 aria-label="Alternar visibilidade do valor"
-                class="p-1 text-fossil-400 hover:text-bone-100 hover:bg-surface-hover rounded-md transition-colors cursor-pointer inline-flex items-center shrink-0"
+                class="p-1 text-bone-200 hover:text-bone-100 hover:bg-surface-hover rounded-md transition-colors cursor-pointer inline-flex items-center shrink-0"
                 @click="toggleVariableMask(v.id)"
               >
                 <app-icon :icon="isVariableMasked(v.id) ? EyeOff : Eye" size="xs" />
@@ -178,7 +178,7 @@ const {
                 type="button"
                 title="Remover variável"
                 aria-label="Remover variável"
-                class="p-1 text-fossil-500 hover:text-magma-400 hover:bg-surface-hover rounded-md transition-colors cursor-pointer inline-flex items-center shrink-0"
+                class="p-1 text-bone-200/70 hover:text-magma-400 hover:bg-surface-hover rounded-md transition-colors cursor-pointer inline-flex items-center shrink-0"
                 @click="removeVariable(v.id)"
               >
                 <app-icon :icon="Trash2" size="xs" />
@@ -190,7 +190,7 @@ const {
               :type="isVariableMasked(v.id) ? 'password' : 'text'"
               aria-label="Valor da variável"
               placeholder="valor..."
-              class="w-full bg-surface-ground/80 border border-surface-border/60 focus:border-dino-400 rounded-md px-2.5 py-1.5 text-xs font-mono text-bone-100 placeholder-fossil-600 focus:outline-none"
+              class="w-full bg-surface-ground/80 border border-surface-border/60 focus:border-dino-400 rounded-md px-2.5 py-1.5 text-xs font-mono text-bone-100 placeholder-bone-200/50 focus:outline-none"
               @input="updateVariable(v.id, 'value', ($event.target as HTMLInputElement).value)"
             />
           </div>
@@ -198,7 +198,7 @@ const {
 
         <div
           v-else
-          class="p-6 text-center text-xs text-fossil-500 border border-dashed border-surface-border rounded-xl"
+          class="p-6 text-center text-xs text-bone-200/70 border border-dashed border-surface-border rounded-xl"
         >
           Nenhuma variável encontrada.
         </div>
@@ -208,12 +208,12 @@ const {
         v-else
         class="p-6 text-center space-y-3 border border-dashed border-surface-border rounded-xl bg-surface-ground/30"
       >
-        <div class="w-11 h-11 mx-auto rounded-xl bg-surface-panel border border-surface-border flex items-center justify-center text-fossil-400">
+        <div class="w-11 h-11 mx-auto rounded-xl bg-surface-panel border border-surface-border flex items-center justify-center text-bone-200">
           <app-icon :icon="Globe" size="lg" />
         </div>
         <div>
           <h3 class="text-xs font-bold text-bone-100">Nenhum ambiente ativo</h3>
-          <p class="text-[11px] text-fossil-400 mt-1">
+          <p class="text-[11px] text-bone-200 mt-1">
             Selecione um ambiente acima ou abra o gerenciador para criar e configurar variáveis.
           </p>
         </div>
@@ -222,7 +222,7 @@ const {
 
     <template #footer>
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] text-fossil-400 font-mono">
+        <span class="text-[11px] text-bone-200 font-mono">
           {{ enabledCount }} ativas / {{ activeEnvironment?.variables.length ?? 0 }} total
         </span>
 

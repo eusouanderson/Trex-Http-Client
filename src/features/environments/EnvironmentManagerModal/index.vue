@@ -47,7 +47,7 @@ const triggerImport = (): void => {
         <button
           type="button"
           aria-label="Fechar gerenciador de ambientes"
-          class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-hover text-fossil-400 hover:text-bone-100 transition-colors"
+          class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-hover text-bone-200 hover:text-bone-100 transition-colors"
           @click="close"
         >
           <app-icon :icon="X" size="md" />
@@ -107,7 +107,7 @@ const triggerImport = (): void => {
                 <app-icon :icon="Trash2" size="sm" />
               </span>
             </button>
-            <div v-if="environments.length === 0" class="p-4 text-center text-xs text-fossil-500">
+            <div v-if="environments.length === 0" class="p-4 text-center text-xs text-bone-200/70">
               Nenhum ambiente criado.
             </div>
           </div>
@@ -163,7 +163,7 @@ const triggerImport = (): void => {
             
             <div class="flex-1 overflow-y-auto p-4">
               <div class="border border-surface-border rounded-lg overflow-hidden bg-surface-ground/30">
-                <div class="grid grid-cols-12 gap-2 p-2 border-b border-surface-border bg-surface-ground text-xs font-bold text-fossil-400">
+                <div class="grid grid-cols-12 gap-2 p-2 border-b border-surface-border bg-surface-ground text-xs font-bold text-bone-200">
                   <div class="col-span-1 flex justify-center items-center">
                     <app-icon :icon="Check" size="xs" />
                   </div>
@@ -192,7 +192,7 @@ const triggerImport = (): void => {
                       type="text"
                       aria-label="Nome da variável"
                       placeholder="minha_variavel"
-                      class="w-full bg-transparent border border-transparent hover:border-surface-border focus:border-dino-400 rounded px-2 py-1 text-xs text-bone-100 placeholder-fossil-600 focus:outline-none font-mono"
+                      class="w-full bg-transparent border border-transparent hover:border-surface-border focus:border-dino-400 rounded px-2 py-1 text-xs text-bone-100 placeholder-bone-200/50 focus:outline-none font-mono"
                       @input="updateVariable(v.id, 'key', ($event.target as HTMLInputElement).value)"
                     />
                   </div>
@@ -202,14 +202,14 @@ const triggerImport = (): void => {
                       :type="isVariableVisible(v.id) ? 'text' : 'password'"
                       aria-label="Valor da variável"
                       placeholder="valor..."
-                      class="w-full bg-transparent border border-transparent hover:border-surface-border focus:border-dino-400 rounded px-2 py-1 pr-7 text-xs text-bone-100 placeholder-fossil-600 focus:outline-none font-mono"
+                      class="w-full bg-transparent border border-transparent hover:border-surface-border focus:border-dino-400 rounded px-2 py-1 pr-7 text-xs text-bone-100 placeholder-bone-200/50 focus:outline-none font-mono"
                       @input="updateVariable(v.id, 'value', ($event.target as HTMLInputElement).value)"
                     />
                     <button
                       type="button"
                       :title="isVariableVisible(v.id) ? 'Ocultar valor' : 'Mostrar valor'"
                       aria-label="Alternar visibilidade do valor da variável"
-                      class="absolute right-1 text-fossil-400 hover:text-bone-100 p-1 cursor-pointer transition-colors inline-flex items-center"
+                      class="absolute right-1 text-bone-200 hover:text-bone-100 p-1 cursor-pointer transition-colors inline-flex items-center"
                       @click="toggleVariableVisibility(v.id)"
                     >
                       <app-icon :icon="isVariableVisible(v.id) ? Eye : EyeOff" size="sm" />
@@ -219,7 +219,7 @@ const triggerImport = (): void => {
                     <button
                       type="button"
                       aria-label="Remover variável"
-                      class="text-fossil-500 hover:text-magma-400 p-1 cursor-pointer inline-flex items-center"
+                      class="text-bone-200/70 hover:text-magma-400 p-1 cursor-pointer inline-flex items-center"
                       @click="removeVariable(v.id)"
                     >
                       <app-icon :icon="X" size="sm" />
@@ -227,7 +227,7 @@ const triggerImport = (): void => {
                   </div>
                 </div>
                 
-                <div v-if="selectedEnvironment.variables.length === 0" class="p-6 text-center text-xs text-fossil-500">
+                <div v-if="selectedEnvironment.variables.length === 0" class="p-6 text-center text-xs text-bone-200/70">
                   Nenhuma variável neste ambiente. Clique em "+ Adicionar Variável" para começar.
                 </div>
               </div>
@@ -240,7 +240,7 @@ const triggerImport = (): void => {
                 <app-icon :icon="Globe" :size="36" />
               </div>
               <h3 class="text-sm font-bold text-bone-100 mb-1">Selecione um Ambiente</h3>
-              <p class="text-xs text-fossil-400">Crie ou selecione um ambiente na lateral para gerenciar suas variáveis.</p>
+              <p class="text-xs text-bone-200">Crie ou selecione um ambiente na lateral para gerenciar suas variáveis.</p>
             </div>
           </div>
         </div>

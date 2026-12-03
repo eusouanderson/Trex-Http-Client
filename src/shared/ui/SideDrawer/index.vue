@@ -65,7 +65,7 @@ const { panelWidthClass, close, handleBackdropClick } = useSideDrawer(props, () 
               </div>
               <div class="min-w-0">
                 <h2 class="text-sm font-bold text-bone-100 truncate">{{ title }}</h2>
-                <p v-if="subtitle" class="text-[11px] text-fossil-400 truncate">{{ subtitle }}</p>
+                <p v-if="subtitle" class="text-[11px] text-bone-200 truncate">{{ subtitle }}</p>
               </div>
             </div>
 
@@ -73,7 +73,7 @@ const { panelWidthClass, close, handleBackdropClick } = useSideDrawer(props, () 
               type="button"
               aria-label="Fechar painel"
               title="Fechar"
-              class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-surface-hover text-fossil-400 hover:text-bone-100 transition-colors cursor-pointer shrink-0"
+              class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-surface-hover text-bone-200 hover:text-bone-100 transition-colors cursor-pointer shrink-0"
               @click="close"
             >
               <app-icon :icon="X" size="md" />

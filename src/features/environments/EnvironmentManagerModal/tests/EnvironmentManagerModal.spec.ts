@@ -38,6 +38,7 @@ describe('EnvironmentManagerModal Component', () => {
 
     const backdrop = wrapper.find('div.fixed');
     await backdrop.trigger('click');
+    expect(wrapper.html()).not.toContain('fossil-');
   });
 
   it('should handle creating, editing, and deleting an environment with variables', async () => {
