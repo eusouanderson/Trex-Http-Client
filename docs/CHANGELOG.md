@@ -1,3 +1,15 @@
+# [1.24.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.23.0...v1.24.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **theme:** usar variaveis CSS nos modais de ambiente e preparar sync de tema ([43a52f8](https://github.com/eusouanderson/Trex-Http-Client/commit/43a52f816605295891bda78a2abb3ff6e580139a))
+
+
+### Features
+
+* **collections:** implementar configuracao e heranca de autenticacao estilo postman ([9a3a321](https://github.com/eusouanderson/Trex-Http-Client/commit/9a3a32196600ec678985415d53a4e84d753bc895))
+
 # [1.23.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.22.2...v1.23.0) (2026-12-02)
 
 
