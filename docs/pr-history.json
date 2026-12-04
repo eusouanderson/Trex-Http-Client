@@ -482,5 +482,16 @@
     "mergeCommit": "ed28811",
     "summary": "Atualização recente: feat(collections): importar scripts de teste de endpoints ao importar collections Postman",
     "targetVersion": "1.25.0"
+  },
+  {
+    "number": 60,
+    "title": "feat(collections): adicionar importação por pasta e remover ofuscamento do drawer de variáveis",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/60",
+    "author": "Anderson",
+    "mergedAt": "2026-12-04T16:14:36-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "ffee9ae",
+    "summary": "Atualização recente: feat(collections): adicionar importação por pasta e remover ofuscamento do drawer de variáveis",
+    "targetVersion": "1.26.0"
   }
 ]

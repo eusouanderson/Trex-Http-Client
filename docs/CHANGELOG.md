@@ -1,3 +1,15 @@
+# [1.26.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.25.0...v1.26.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **environments:** remover fundo ofuscado do drawer de variaveis para manter requisicao visivel ([cb9074e](https://github.com/eusouanderson/Trex-Http-Client/commit/cb9074ee8e1143f3936ec21a63bcabf799c53ea2))
+
+
+### Features
+
+* **collections:** adicionar importacao por pasta ou arquivo com suporte a collections e environments ([bcd845b](https://github.com/eusouanderson/Trex-Http-Client/commit/bcd845b8eb3435fc886ce8682eaa3c0cbcb9c779))
+
 # [1.25.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.24.0...v1.25.0) (2026-12-04)
 
 
