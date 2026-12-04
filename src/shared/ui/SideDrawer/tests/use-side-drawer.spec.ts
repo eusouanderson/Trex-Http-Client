@@ -16,6 +16,17 @@ describe('useSideDrawer', () => {
     expect(useSideDrawer({ isOpen: true, title: 'LG', width: 'lg' }, closeSpy).panelWidthClass.value).toBe('max-w-xl');
   });
 
+  it('should resolve backdrop class based on transparentBackdrop prop', () => {
+    const closeSpy = vi.fn();
+
+    expect(useSideDrawer({ isOpen: true, title: 'Default' }, closeSpy).backdropClass.value).toBe(
+      'bg-black/55 backdrop-blur-sm',
+    );
+    expect(
+      useSideDrawer({ isOpen: true, title: 'Clear', transparentBackdrop: true }, closeSpy).backdropClass.value,
+    ).toBe('bg-transparent');
+  });
+
   it('should emit close on close() and handleBackdropClick()', () => {
     const closeSpy = vi.fn();
     const drawer = useSideDrawer({ isOpen: true, title: 'Test' }, closeSpy);

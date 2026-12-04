@@ -15,6 +15,12 @@ const useSideDrawer = (
     return WIDTH_CLASS_MAP[props.width ?? 'md'];
   });
 
+  const backdropClass = computed<string>(() => {
+    return props.transparentBackdrop === true
+      ? 'bg-transparent'
+      : 'bg-black/55 backdrop-blur-sm';
+  });
+
   const close = (): void => {
     emitClose();
   };
@@ -44,6 +50,7 @@ const useSideDrawer = (
 
   return {
     panelWidthClass,
+    backdropClass,
     close,
     handleBackdropClick,
     handleKeyDown,

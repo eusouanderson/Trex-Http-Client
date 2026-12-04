@@ -9,13 +9,14 @@ const props = withDefaults(defineProps<SideDrawerProps>(), {
   icon: undefined,
   width: 'md',
   closeOnEscape: true,
+  transparentBackdrop: false,
 });
 
 const emit = defineEmits<SideDrawerEmits>();
 
 defineOptions({ name: 'SideDrawer' });
 
-const { panelWidthClass, close, handleBackdropClick } = useSideDrawer(props, () => {
+const { panelWidthClass, backdropClass, close, handleBackdropClick } = useSideDrawer(props, () => {
   emit('close');
 });
 </script>
@@ -34,7 +35,8 @@ const { panelWidthClass, close, handleBackdropClick } = useSideDrawer(props, () 
       >
         <div
           data-testid="side-drawer-backdrop"
-          class="fixed inset-0 bg-black/55 backdrop-blur-sm"
+          class="fixed inset-0"
+          :class="backdropClass"
           @click="handleBackdropClick"
         />
       </transition>

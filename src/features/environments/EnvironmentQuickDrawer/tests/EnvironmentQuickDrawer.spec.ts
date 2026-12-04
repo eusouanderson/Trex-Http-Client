@@ -46,6 +46,11 @@ describe('EnvironmentQuickDrawer Component', () => {
     });
 
     expect(wrapper.text()).toContain('Nenhum ambiente ativo');
+    const backdrop = wrapper.find('[data-testid="side-drawer-backdrop"]');
+    expect(backdrop.exists()).toBe(true);
+    expect(backdrop.classes()).toContain('bg-transparent');
+    expect(backdrop.classes()).not.toContain('backdrop-blur-sm');
+    expect(backdrop.classes()).not.toContain('bg-black/55');
     const activateBtn = wrapper.findAll('button').find((b) => b.text().includes('Local Dev'));
     expect(activateBtn).toBeDefined();
     await activateBtn?.trigger('click');

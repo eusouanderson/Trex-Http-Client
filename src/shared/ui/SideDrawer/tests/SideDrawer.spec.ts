@@ -79,6 +79,32 @@ describe('SideDrawer Component', () => {
 
     expect(wrapper.text()).toContain('Minimal Drawer');
     expect(wrapper.find('footer').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="side-drawer-backdrop"]').classes()).toContain('backdrop-blur-sm');
+    wrapper.unmount();
+  });
+
+  it('should render clear non-obfuscated backdrop when transparentBackdrop is true', () => {
+    const wrapper = mount(SideDrawer, {
+      props: {
+        isOpen: true,
+        title: 'Clear Drawer',
+        transparentBackdrop: true,
+      },
+      slots: {
+        default: '<div>Body</div>',
+      },
+      global: {
+        stubs: {
+          teleport: true,
+        },
+      },
+    });
+
+    const backdrop = wrapper.find('[data-testid="side-drawer-backdrop"]');
+    expect(backdrop.exists()).toBe(true);
+    expect(backdrop.classes()).toContain('bg-transparent');
+    expect(backdrop.classes()).not.toContain('backdrop-blur-sm');
+    expect(backdrop.classes()).not.toContain('bg-black/55');
     wrapper.unmount();
   });
 });
