@@ -271,4 +271,134 @@ describe('PostmanParserService', () => {
       enabled: true,
     });
   });
+
+  it('should extract event test scripts for each endpoint while ignoring prerequest and empty scripts', () => {
+    const postmanJson = {
+      info: {
+        name: 'DMCS-3276 Gateway Zendesk (local)',
+      },
+      event: [
+        {
+          listen: 'prerequest',
+          script: {
+            type: 'text/javascript',
+            exec: ["if (!pm.environment.get('ticket')) { pm.environment.set('ticket', String(Date.now())); }"],
+          },
+        },
+      ],
+      item: [
+        {
+          name: 'Auth - Token',
+          request: {
+            method: 'POST',
+            url: 'https://gateway.local/auth/token',
+          },
+          event: [
+            {
+              listen: 'test',
+              script: {
+                type: 'text/javascript',
+                exec: [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('token', pm.response.json().access_token);",
+                ],
+              },
+            },
+          ],
+        },
+        {
+          name: 'No Script Endpoint',
+          request: {
+            method: 'GET',
+            url: 'https://gateway.local/health',
+          },
+        },
+        {
+          name: 'Tickets',
+          event: [
+            {
+              listen: 'test',
+              script: {
+                type: 'text/javascript',
+                exec: ["pm.test('Corpo JSON', () => pm.response.json());"],
+              },
+            },
+          ],
+          item: [
+            {
+              name: 'Create Ticket',
+              request: {
+                method: 'POST',
+                url: 'https://gateway.local/tickets',
+              },
+              event: [
+                {
+                  listen: 'prerequest',
+                  script: {
+                    exec: ["pm.environment.set('local', '1');"],
+                  },
+                },
+                {
+                  listen: 'test',
+                  script: {
+                    type: 'text/javascript',
+                    exec: ["pm.test('HTTP 200|201', () => pm.expect([200, 201]).to.include(pm.response.code));"],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const parser = new PostmanParserService();
+    const result = parser.parse(JSON.stringify(postmanJson));
+
+    expect(result.items[0]?.testScript).toBe(
+      [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "pm.environment.set('token', pm.response.json().access_token);",
+      ].join('\n'),
+    );
+    expect(result.items[1]?.testScript).toBeUndefined();
+    expect(result.items[2]?.testScript).toBe(
+      [
+        "pm.test('Corpo JSON', () => pm.response.json());",
+        "pm.test('HTTP 200|201', () => pm.expect([200, 201]).to.include(pm.response.code));",
+      ].join('\n'),
+    );
+  });
+
+  it('should inherit collection-level test scripts when defined alongside endpoint test scripts', () => {
+    const postmanJson = {
+      info: {
+        name: 'Collection Tests',
+      },
+      event: [
+        {
+          listen: 'test',
+          script: {
+            exec: ["pm.test('Status below 500', () => pm.expect(pm.response.code).to.be.lessThan(500));"],
+          },
+        },
+      ],
+      item: [
+        {
+          name: 'Ping',
+          request: {
+            method: 'GET',
+            url: 'https://api.example.com/ping',
+          },
+        },
+      ],
+    };
+
+    const parser = new PostmanParserService();
+    const result = parser.parse(JSON.stringify(postmanJson));
+
+    expect(result.items[0]?.testScript).toBe(
+      "pm.test('Status below 500', () => pm.expect(pm.response.code).to.be.lessThan(500));",
+    );
+  });
 });
