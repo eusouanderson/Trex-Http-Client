@@ -1,11 +1,11 @@
 {
-  "timestamp": "2026-12-03T00:20:12.611Z",
-  "totalRawSizeBytes": 234274174,
-  "totalGzipSizeBytes": 75291392,
-  "totalJsRawSizeBytes": 1078554,
-  "totalJsGzipSizeBytes": 336821,
-  "initialJsRawSizeBytes": 1078554,
-  "initialJsGzipSizeBytes": 336821,
+  "timestamp": "2026-12-04T18:38:48.208Z",
+  "totalRawSizeBytes": 234275194,
+  "totalGzipSizeBytes": 75291569,
+  "totalJsRawSizeBytes": 1079574,
+  "totalJsGzipSizeBytes": 337000,
+  "initialJsRawSizeBytes": 1079574,
+  "initialJsGzipSizeBytes": 337000,
   "totalCssRawSizeBytes": 54823,
   "totalCssGzipSizeBytes": 9746,
   "assets": [
@@ -42,12 +42,12 @@
       "gzipSizeBytes": 17162962
     },
     {
-      "name": "index-IJAEHLC8.js",
-      "path": "assets/index-IJAEHLC8.js",
+      "name": "index-BRqyCpnt.js",
+      "path": "assets/index-BRqyCpnt.js",
       "canonicalName": "index.js",
       "category": "js-entry",
-      "rawSizeBytes": 1078554,
-      "gzipSizeBytes": 336821
+      "rawSizeBytes": 1079574,
+      "gzipSizeBytes": 337000
     },
     {
       "name": "MonaspaceNeonFrozen-SemiBold-CUJQ6Lsa.ttf",
@@ -383,7 +383,7 @@
       "canonicalName": "sw.js",
       "category": "service-worker",
       "rawSizeBytes": 2610,
-      "gzipSizeBytes": 1113
+      "gzipSizeBytes": 1114
     },
     {
       "name": "dinosaurs.json",
@@ -407,7 +407,7 @@
       "canonicalName": "index.html",
       "category": "other",
       "rawSizeBytes": 880,
-      "gzipSizeBytes": 483
+      "gzipSizeBytes": 480
     },
     {
       "name": "manifest.webmanifest",

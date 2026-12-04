@@ -471,5 +471,16 @@
     "mergeCommit": "aa42c4e",
     "summary": "Atualização recente: feat(collections): implementar herança de autenticação na coleção e corrigir tema nos painéis de ambiente",
     "targetVersion": "1.24.0"
+  },
+  {
+    "number": 59,
+    "title": "feat(collections): importar scripts de teste de endpoints ao importar collections Postman",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/59",
+    "author": "Anderson",
+    "mergedAt": "2026-12-04T15:52:36-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "ed28811",
+    "summary": "Atualização recente: feat(collections): importar scripts de teste de endpoints ao importar collections Postman",
+    "targetVersion": "1.25.0"
   }
 ]
