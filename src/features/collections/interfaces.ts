@@ -210,11 +210,26 @@ interface PostmanRequest {
   auth?: PostmanAuth;
 }
 
+interface PostmanEventScript {
+  id?: string;
+  type?: string;
+  exec?: string[] | string;
+  name?: string;
+}
+
+interface PostmanEvent {
+  id?: string;
+  listen?: string;
+  disabled?: boolean;
+  script?: PostmanEventScript;
+}
+
 interface PostmanItem {
   name?: string;
   item?: PostmanItem[];
   request?: PostmanRequest;
   auth?: PostmanAuth;
+  event?: PostmanEvent[];
 }
 
 interface PostmanInfo {
@@ -232,6 +247,7 @@ interface PostmanCollection {
   item?: PostmanItem[];
   variable?: PostmanVariable[];
   auth?: PostmanAuth;
+  event?: PostmanEvent[];
 }
 
 
@@ -268,6 +284,6 @@ interface RawTrexCollection {
 
 export type {
   Collection, CollectionItem, CollectionItemType, CollectionRunItemResult, CollectionRunItemTestResult, CollectionRunReport, CreateItemInput, GenericCollectionProbe, ICollectionParserService, ICollectionRunnerService, ICollectionService,
-  ILocalCollectionRepository, ParsedCollectionItem, ParsedCollectionResult, ParsedCollectionVariable, PostmanAuth, PostmanAuthAttribute, PostmanAuthParams, PostmanBody, PostmanCollection, PostmanHeader, PostmanInfo, PostmanItem, PostmanRequest, PostmanUrl, PostmanUrlEncoded, PostmanVariable, RawTrexCollection, RawTrexItem, TrexInfo
+  ILocalCollectionRepository, ParsedCollectionItem, ParsedCollectionResult, ParsedCollectionVariable, PostmanAuth, PostmanAuthAttribute, PostmanAuthParams, PostmanBody, PostmanCollection, PostmanEvent, PostmanEventScript, PostmanHeader, PostmanInfo, PostmanItem, PostmanRequest, PostmanUrl, PostmanUrlEncoded, PostmanVariable, RawTrexCollection, RawTrexItem, TrexInfo
 };
 

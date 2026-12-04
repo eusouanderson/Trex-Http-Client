@@ -10,6 +10,7 @@ import { CollectionEntity } from './collection.entity';
 import { CollectionService } from './collection.service';
 import { CollectionRepository } from './collection.repository';
 import { PostmanAuthMapperService } from './postman-auth-mapper.service';
+import { PostmanEventMapperService } from './postman-event-mapper.service';
 import { PostmanParserService } from './postman-parser.service';
 import { TrexParserService } from './trex-parser.service';
 import { CollectionParserService } from './collection-parser.service';
@@ -39,6 +40,7 @@ export {
   isCollectionSettingsOpen,
   settingsCollection,
   PostmanAuthMapperService,
+  PostmanEventMapperService,
   PostmanParserService,
   TrexParserService,
   CollectionParserService,

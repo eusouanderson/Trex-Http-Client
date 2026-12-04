@@ -2,9 +2,13 @@ import type { HttpMethod } from '../../core/http/interfaces';
 import type { AuthConfig } from '../../core/security/interfaces';
 import type { CreateItemInput, PostmanCollection, PostmanItem, PostmanRequest } from './interfaces';
 import { PostmanAuthMapperService } from './postman-auth-mapper.service';
+import { PostmanEventMapperService } from './postman-event-mapper.service';
 
 class PostmanParserService {
-  constructor(private readonly authMapper = new PostmanAuthMapperService()) {}
+  constructor(
+    private readonly authMapper = new PostmanAuthMapperService(),
+    private readonly eventMapper = new PostmanEventMapperService(),
+  ) {}
 
   public parse(jsonString: string): {
     name: string;
@@ -29,9 +33,10 @@ class PostmanParserService {
     }
 
     const collectionAuth = this.authMapper.map(parsed.auth);
+    const collectionTestScript = this.eventMapper.extractTestScript(parsed.event);
 
     const items: CreateItemInput[] = [];
-    this.flattenItems(parsed.item, items, '');
+    this.flattenItems(parsed.item, items, '', undefined, collectionTestScript);
 
     const variables = Array.isArray(parsed.variable)
       ? parsed.variable
@@ -56,6 +61,7 @@ class PostmanParserService {
     result: CreateItemInput[],
     currentPath: string,
     inheritedFolderAuth?: AuthConfig,
+    inheritedTestScript?: string,
   ): void {
     for (const item of postmanItems) {
       const itemName = item.name ?? 'Unnamed';
@@ -63,9 +69,17 @@ class PostmanParserService {
 
       if (Array.isArray(item.item) && item.item.length > 0) {
         const folderAuth = this.authMapper.map(item.auth) ?? inheritedFolderAuth;
-        this.flattenItems(item.item, result, fullPath, folderAuth);
+        const folderTestScript = this.eventMapper.combineTestScripts(
+          inheritedTestScript,
+          this.eventMapper.extractTestScript(item.event),
+        );
+        this.flattenItems(item.item, result, fullPath, folderAuth, folderTestScript);
       } else if (item.request !== undefined) {
-        result.push(this.mapRequest(item.request, fullPath, inheritedFolderAuth));
+        const itemTestScript = this.eventMapper.combineTestScripts(
+          inheritedTestScript,
+          this.eventMapper.extractTestScript(item.event),
+        );
+        result.push(this.mapRequest(item.request, fullPath, inheritedFolderAuth, itemTestScript));
       }
     }
   }
@@ -74,6 +88,7 @@ class PostmanParserService {
     request: PostmanRequest,
     name: string,
     inheritedFolderAuth?: AuthConfig,
+    testScript?: string,
   ): CreateItemInput {
     const headers: Record<string, string> = {};
     if (Array.isArray(request.header)) {
@@ -142,6 +157,10 @@ class PostmanParserService {
 
     if (mappedAuth) {
       itemInput.auth = mappedAuth;
+    }
+
+    if (testScript !== undefined) {
+      itemInput.testScript = testScript;
     }
 
     return itemInput;
