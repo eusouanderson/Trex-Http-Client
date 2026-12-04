@@ -59,6 +59,7 @@ const {
     :subtitle="activeEnvironment ? activeEnvironment.name : 'Nenhum ambiente ativo'"
     :icon="Braces"
     width="md"
+    :transparent-backdrop="true"
     @close="close"
   >
     <div class="p-4 space-y-4">

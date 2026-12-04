@@ -9,12 +9,14 @@ interface SideDrawerProps {
   icon?: Component;
   width?: SideDrawerWidth;
   closeOnEscape?: boolean;
+  transparentBackdrop?: boolean;
 }
 
 type SideDrawerEmits = (e: 'close') => void;
 
 interface UseSideDrawerReturn {
   panelWidthClass: ComputedRef<string>;
+  backdropClass: ComputedRef<string>;
   close: () => void;
   handleBackdropClick: () => void;
   handleKeyDown: (event: KeyboardEvent) => void;
