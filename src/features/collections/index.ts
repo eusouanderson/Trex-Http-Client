@@ -1,5 +1,9 @@
 import CollectionTree from './CollectionTree/index.vue';
 import {
+  CollectionImportModal,
+  useCollectionImportModal,
+} from './CollectionImportModal';
+import {
   CollectionSettingsDrawer,
   closeCollectionSettings,
   isCollectionSettingsOpen,
@@ -7,6 +11,7 @@ import {
   settingsCollection,
 } from './CollectionSettingsDrawer';
 import { CollectionEntity } from './collection.entity';
+import { CollectionImportService } from './collection-import.service';
 import { CollectionService } from './collection.service';
 import { CollectionRepository } from './collection.repository';
 import { PostmanAuthMapperService } from './postman-auth-mapper.service';
@@ -18,6 +23,10 @@ import { useCollections } from './use-collections';
 
 export type {
   Collection,
+  CollectionImportBatchResult,
+  CollectionImportCallbacks,
+  CollectionImportFileEntry,
+  CollectionImportMode,
   CollectionItem,
   CollectionItemType,
   CreateItemInput,
@@ -31,6 +40,9 @@ export type {
 
 export {
   CollectionEntity,
+  CollectionImportService,
+  CollectionImportModal,
+  useCollectionImportModal,
   CollectionService,
   CollectionRepository,
   CollectionTree,

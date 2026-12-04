@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import {
   ChevronRight,
@@ -18,6 +17,7 @@ import { useCollectionTree } from './use-collection-tree';
 import { AppIcon } from '../../../shared/ui/AppIcon';
 import { ContextMenu } from '../../../shared/ui/ContextMenu';
 import { ShortcutTooltip } from '../../../shared/ui/ShortcutTooltip';
+import { CollectionImportModal } from '../CollectionImportModal';
 import { CollectionRunnerModal } from '../CollectionRunnerModal';
 
 defineProps<CollectionTreeProps>();
@@ -49,7 +49,17 @@ const {
   startRenamingCollection,
   saveRenameCollection,
   cancelRenameCollection,
-  handleFilesImport,
+  setFileInputRef,
+  setFolderInputRef,
+  isImportModalOpen,
+  importFeedback,
+  openImportModal,
+  closeImportModal,
+  clearImportFeedback,
+  triggerFileInput,
+  triggerFolderInput,
+  handleFileInputChange,
+  handleFolderInputChange,
   isDraggableDisabled,
   handleReorderCollections,
   handleReorderItems,
@@ -64,18 +74,6 @@ const {
   openCollectionSettings,
   hasCollectionAuth,
 } = useCollectionTree(handleSelect);
-
-const fileInputRef = ref<HTMLInputElement | null>(null);
-
-const triggerFileInput = (): void => {
-  fileInputRef.value?.click();
-};
-
-const handleFileImport = (event: Event): void => {
-  const target = event.target as HTMLInputElement;
-  handleFilesImport(target.files);
-  target.value = '';
-};
 </script>
 
 <template>
@@ -87,19 +85,28 @@ const handleFileImport = (event: Event): void => {
             <button
             type="button"
             class="px-2 py-1 text-xs font-semibold text-dino-300 hover:text-dino-200 bg-dino-500/10 hover:bg-dino-500/20 border border-dino-500/30 rounded flex items-center gap-1 transition-colors"
-            @click="triggerFileInput"
+            @click="openImportModal"
           >
             <app-icon :icon="Upload" size="xs" />
             <span>Importar</span>
           </button>
           <input
-            ref="fileInputRef"
+            :ref="setFileInputRef"
             type="file"
             accept=".json"
             multiple
             aria-label="Importar arquivo de coleção ou ambiente JSON"
             class="hidden"
-            @change="handleFileImport"
+            @change="handleFileInputChange"
+          />
+          <input
+            :ref="setFolderInputRef"
+            type="file"
+            webkitdirectory
+            multiple
+            aria-label="Importar pasta com coleções e ambientes JSON"
+            class="hidden"
+            @change="handleFolderInputChange"
           />
           <shortcut-tooltip shortcut-id="new-collection" position="bottom">
             <button
@@ -123,6 +130,22 @@ const handleFileImport = (event: Event): void => {
           class="w-full bg-surface-ground border border-surface-border rounded-lg pl-7 pr-3 py-1.5 text-xs text-bone-100 placeholder-fossil-500 focus:outline-none focus:border-dino-400"
         />
         <app-icon :icon="Search" size="xs" class="absolute left-2.5 top-2.5 text-fossil-500 pointer-events-none" />
+      </div>
+
+      <div
+        v-if="importFeedback"
+        data-testid="import-feedback-banner"
+        class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-dino-500/10 border border-dino-500/30 text-[11px] text-dino-300"
+      >
+        <span class="truncate">{{ importFeedback }}</span>
+        <button
+          type="button"
+          aria-label="Fechar aviso de importação"
+          class="text-dino-300 hover:text-bone-100 transition-colors cursor-pointer shrink-0 inline-flex items-center"
+          @click="clearImportFeedback"
+        >
+          <app-icon :icon="X" size="xs" />
+        </button>
       </div>
     </div>
 
@@ -377,6 +400,13 @@ const handleFileImport = (event: Event): void => {
       :is-open="isRunnerModalOpen"
       :collection="runnerModalCollection"
       @close="closeRunnerModal"
+    />
+
+    <collection-import-modal
+      :is-open="isImportModalOpen"
+      @close="closeImportModal"
+      @select-file="triggerFileInput"
+      @select-folder="triggerFolderInput"
     />
   </div>
 </template>

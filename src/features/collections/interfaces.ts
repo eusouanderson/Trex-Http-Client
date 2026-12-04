@@ -1,6 +1,6 @@
 import type { HttpMethod } from '../../core/http/interfaces';
-
 import type { AuthConfig } from '../../core/security/interfaces';
+import type { Environment } from '../environments/interfaces';
 
 type CollectionItemType = 'request' | 'folder';
 
@@ -281,9 +281,36 @@ interface RawTrexCollection {
   items?: RawTrexItem[];
 }
 
+type CollectionImportMode = 'file' | 'folder';
+
+interface CollectionImportFileEntry {
+  name: string;
+  relativePath: string;
+  content: string;
+}
+
+interface CollectionImportBatchResult {
+  importedCollectionsCount: number;
+  importedEnvironmentsCount: number;
+  importedCollectionIds: string[];
+  importedEnvironmentIds: string[];
+  skippedCount: number;
+  failedFileNames: string[];
+}
+
+interface CollectionImportCallbacks {
+  importCollection: (jsonString: string) => {
+    collection: Collection;
+    variables: ParsedCollectionVariable[];
+  };
+  createEnvironment: (name: string) => Environment;
+  updateEnvironment: (environment: Environment) => void;
+  importEnvironment: (jsonString: string) => Environment;
+}
+
 
 export type {
-  Collection, CollectionItem, CollectionItemType, CollectionRunItemResult, CollectionRunItemTestResult, CollectionRunReport, CreateItemInput, GenericCollectionProbe, ICollectionParserService, ICollectionRunnerService, ICollectionService,
+  Collection, CollectionImportBatchResult, CollectionImportCallbacks, CollectionImportFileEntry, CollectionImportMode, CollectionItem, CollectionItemType, CollectionRunItemResult, CollectionRunItemTestResult, CollectionRunReport, CreateItemInput, GenericCollectionProbe, ICollectionParserService, ICollectionRunnerService, ICollectionService,
   ILocalCollectionRepository, ParsedCollectionItem, ParsedCollectionResult, ParsedCollectionVariable, PostmanAuth, PostmanAuthAttribute, PostmanAuthParams, PostmanBody, PostmanCollection, PostmanEvent, PostmanEventScript, PostmanHeader, PostmanInfo, PostmanItem, PostmanRequest, PostmanUrl, PostmanUrlEncoded, PostmanVariable, RawTrexCollection, RawTrexItem, TrexInfo
 };
 
