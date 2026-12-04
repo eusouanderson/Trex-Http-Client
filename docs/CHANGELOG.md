@@ -1,3 +1,10 @@
+# [1.25.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.24.0...v1.25.0) (2026-12-04)
+
+
+### Features
+
+* **collections:** importar scripts de teste dos endpoints de collections postman ([2028740](https://github.com/eusouanderson/Trex-Http-Client/commit/202874063f70a14ae75369de9d45fedf82a6a42e))
+
 # [1.24.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.23.0...v1.24.0) (2026-12-02)
 
 
