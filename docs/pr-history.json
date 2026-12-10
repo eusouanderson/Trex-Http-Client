@@ -493,5 +493,16 @@
     "mergeCommit": "ffee9ae",
     "summary": "Atualização recente: feat(collections): adicionar importação por pasta e remover ofuscamento do drawer de variáveis",
     "targetVersion": "1.26.0"
+  },
+  {
+    "number": 61,
+    "title": "feat(http): adicionar suporte a proxy cors configuravel e diagnostico de erro cors",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/61",
+    "author": "Anderson",
+    "mergedAt": "2026-12-10T14:31:07-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "4acc0b3",
+    "summary": "Atualização recente: feat(http): adicionar suporte a proxy cors configuravel e diagnostico de erro cors",
+    "targetVersion": "1.27.0"
   }
 ]
