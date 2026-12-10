@@ -74,8 +74,24 @@ class RequestBuilderPage {
     await this.page.locator('button:has-text("+ Adicionar Header")').click();
     const rows = this.page.locator('.kv-row');
     const lastRow = rows.last();
-    await lastRow.locator('input[aria-label="Chave do cabeçalho"]').fill(header.key);
+    await lastRow.locator('input[aria-label="Nome do cabeçalho"]').fill(header.key);
     await lastRow.locator('input[aria-label="Valor do cabeçalho"]').fill(header.value);
+  };
+
+  public clearParams = async (): Promise<void> => {
+    await this.openParamsTab();
+    const removeButtons = this.page.locator('button[aria-label="Remover parâmetro"]');
+    while ((await removeButtons.count()) > 0) {
+      await removeButtons.first().click();
+    }
+  };
+
+  public clearHeaders = async (): Promise<void> => {
+    await this.openHeadersTab();
+    const removeButtons = this.page.locator('button[aria-label="Remover cabeçalho"]');
+    while ((await removeButtons.count()) > 0) {
+      await removeButtons.first().click();
+    }
   };
 
   public setBodyType = async (type: 'none' | 'json' | 'text'): Promise<void> => {
@@ -90,6 +106,17 @@ class RequestBuilderPage {
     await this.page.keyboard.press('ControlOrMeta+A');
     await this.page.keyboard.press('Backspace');
     await editor.fill(jsonString);
+  };
+
+  public setBodyText = async (text: string): Promise<void> => {
+    await this.setBodyType('text');
+    const editor = this.page.locator('.cm-content').first();
+    await editor.click();
+    await this.page.keyboard.press('ControlOrMeta+A');
+    await this.page.keyboard.press('Backspace');
+    if (text.length > 0) {
+      await editor.fill(text);
+    }
   };
 
   public setBearerToken = async (token: string): Promise<void> => {
