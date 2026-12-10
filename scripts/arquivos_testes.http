@@ -1,0 +1,95 @@
+curl -X 'DELETE' \
+  'https://httpbin.org/anything' \
+  -H 'accept: application/json'
+
+
+
+curl -X 'GET' \
+  'https://httpbin.org/anything' \
+  -H 'accept: application/json'
+
+
+  curl -X 'PATCH' \
+  'https://httpbin.org/anything' \
+  -H 'accept: application/json'
+
+  curl -X 'POST' \
+  'https://httpbin.org/anything' \
+  -H 'accept: application/json' \
+  -d ''
+
+  curl -X 'PUT' \
+  'https://httpbin.org/anything' \
+  -H 'accept: application/json'
+
+  curl -X 'DELETE' \
+  'https://httpbin.org/anything/str' \
+  -H 'accept: application/json'
+
+  curl -X 'GET' \
+  'https://httpbin.org/anything/anything' \
+  -H 'accept: application/json'
+
+  curl -X 'PATCH' \
+  'https://httpbin.org/anything/asdf' \
+  -H 'accept: application/json'
+
+
+  curl -X 'POST' \
+  'https://httpbin.org/anything/teste' \
+  -H 'accept: application/json' \
+  -d ''
+
+  curl -X 'PUT' \
+  'https://httpbin.org/anything/teste' \
+  -H 'accept: application/json'
+
+  curl -X 'GET' \
+  'https://httpbin.org/basic-auth/user/paswd' \
+  -H 'accept: application/json'
+
+
+  curl -X 'GET' \
+  'https://httpbin.org/bearer' \
+  -H 'accept: application/json' \
+  -H 'Authorization: test'
+
+  curl -X 'GET' \
+  'https://httpbin.org/digest-auth/qop/user/paswd' \
+  -H 'accept: application/json'
+
+  curl -X 'GET' \
+  'https://httpbin.org/digest-auth/qop/user/paswd/MD5' \
+  -H 'accept: application/json'
+
+  curl -X 'GET' \
+  'https://httpbin.org/digest-auth/qop/user/passwd/MD5/never' \
+  -H 'accept: application/json'
+
+  curl -X 'GET' \
+  'https://httpbin.org/hidden-basic-auth/user/passwd' \
+  -H 'accept: application/json'
+
+  curl -X 'GET' \
+  'https://httpbin.org/cookies' \
+  -H 'accept: application/json'
+
+  curl -X 'GET' \
+  'https://httpbin.org/cookies/delete' \
+  -H 'accept: text/plain'
+
+  curl -X 'GET' \
+  'https://httpbin.org/cookies/set' \
+  -H 'accept: text/plain'
+
+  curl -X 'GET' \
+  'https://httpbin.org/cookies/set/name/value' \
+  -H 'accept: text/plain'
+
+  curl -X 'GET' \
+  'https://httpbin.org/base64/SFRUUEJJTiBpcyBhd2Vzb21l' \
+  -H 'accept: text/html'
+
+  curl -X 'GET' \
+  'https://httpbin.org/bytes/3' \
+  -H 'accept: application/octet-stream'

@@ -37,7 +37,7 @@ class CollectionRunnerPage {
   };
 
   public getPassedCount = async (): Promise<string> => {
-    const passed = this.modal.locator('span:has-text("passaram")');
+    const passed = this.modal.locator('span:has-text("passaram")').first();
     return await passed.innerText();
   };
 }

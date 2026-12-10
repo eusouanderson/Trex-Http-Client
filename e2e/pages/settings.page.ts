@@ -6,7 +6,7 @@ class SettingsPage {
 
   public constructor(page: Page) {
     this.modal = page.locator('h2:has-text("Configurações do T-Rex")').locator('xpath=ancestor::div[contains(@class, "fixed")]');
-    this.closeButton = this.modal.locator('button:has-text("✕")');
+    this.closeButton = this.modal.locator('button[aria-label="Fechar configurações"]');
   }
 
   public isVisible = async (): Promise<boolean> => {
