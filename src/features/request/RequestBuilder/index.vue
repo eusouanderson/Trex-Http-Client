@@ -19,9 +19,13 @@ const handleSent = (): void => {
 const {
   activeCategory,
   activeTab,
+  inheritedAuth,
+  inheritedCollectionName,
+  hasEffectiveAuth,
   isLoading,
   validationIssues,
   hasUrlError,
+  openParentCollectionAuth,
   clearValidationIssues,
   setCategory,
   setMethod,
@@ -170,8 +174,12 @@ const {
       >
         <span>Autorização</span>
         <span
-          v-if="activeTab.auth && activeTab.auth.type !== 'none'"
+          v-if="activeTab.auth && activeTab.auth.type !== 'none' && activeTab.auth.type !== 'inherit'"
           class="w-1.5 h-1.5 rounded-full bg-amber-400"
+        ></span>
+        <span
+          v-else-if="hasEffectiveAuth"
+          class="w-1.5 h-1.5 rounded-full bg-dino-400"
         ></span>
       </button>
 
@@ -378,7 +386,10 @@ const {
         <auth-editor
           :key="activeTab.id"
           :model-value="activeTab.auth"
+          :inherited-auth="inheritedAuth"
+          :inherited-collection-name="inheritedCollectionName"
           @update:model-value="setAuth"
+          @open-collection-auth="openParentCollectionAuth"
         />
       </div>
 

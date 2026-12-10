@@ -221,6 +221,19 @@ class CollectionEntity {
     });
   }
 
+  public applyInheritAuthToItems(collectionId: string): Collection {
+    const target = this.collections.find((col) => col.id === collectionId);
+    if (!target) {
+      throw new Error(`Collection not found: ${collectionId}`);
+    }
+    target.items = target.items.map((item) =>
+      item.type === 'request'
+        ? { ...item, auth: { type: 'inherit' } }
+        : item,
+    );
+    return { ...target };
+  }
+
   public export(collectionId: string): string {
     const target = this.collections.find((col) => col.id === collectionId);
     if (!target) {

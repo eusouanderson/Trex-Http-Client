@@ -1,3 +1,42 @@
+# [1.26.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.25.0...v1.26.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **environments:** remover fundo ofuscado do drawer de variaveis para manter requisicao visivel ([cb9074e](https://github.com/eusouanderson/Trex-Http-Client/commit/cb9074ee8e1143f3936ec21a63bcabf799c53ea2))
+
+
+### Features
+
+* **collections:** adicionar importacao por pasta ou arquivo com suporte a collections e environments ([bcd845b](https://github.com/eusouanderson/Trex-Http-Client/commit/bcd845b8eb3435fc886ce8682eaa3c0cbcb9c779))
+
+# [1.25.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.24.0...v1.25.0) (2026-12-04)
+
+
+### Features
+
+* **collections:** importar scripts de teste dos endpoints de collections postman ([2028740](https://github.com/eusouanderson/Trex-Http-Client/commit/202874063f70a14ae75369de9d45fedf82a6a42e))
+
+# [1.24.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.23.0...v1.24.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **theme:** usar variaveis CSS nos modais de ambiente e preparar sync de tema ([43a52f8](https://github.com/eusouanderson/Trex-Http-Client/commit/43a52f816605295891bda78a2abb3ff6e580139a))
+
+
+### Features
+
+* **collections:** implementar configuracao e heranca de autenticacao estilo postman ([9a3a321](https://github.com/eusouanderson/Trex-Http-Client/commit/9a3a32196600ec678985415d53a4e84d753bc895))
+
+# [1.23.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.22.2...v1.23.0) (2026-12-02)
+
+
+### Features
+
+* **environments:** adicionar drawer rápido de variáveis e refinar seletor de ambiente ([8b1eeb5](https://github.com/eusouanderson/Trex-Http-Client/commit/8b1eeb567410697304b11f0529d2251a5059da99))
+* **request:** adicionar gerador e visualizador de cURL no cabeçalho ([cdf6541](https://github.com/eusouanderson/Trex-Http-Client/commit/cdf6541f8058f287f4468e2907f72b33a8040987))
+
 ## [1.22.2](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.22.1...v1.22.2) (2026-12-02)
 
 

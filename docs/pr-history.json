@@ -449,5 +449,49 @@
     "mergeCommit": "824a9d8",
     "summary": "Atualização recente: fix(request): resolver variaveis de ambiente no body da requisicao",
     "targetVersion": "1.22.2"
+  },
+  {
+    "number": 57,
+    "title": "feat(environments): adicionar drawer rápido de variáveis, visualizador de cURL e refinar seletor de ambiente",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/57",
+    "author": "Anderson",
+    "mergedAt": "2026-12-02T20:48:56-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "f6af176",
+    "summary": "Atualização recente: feat(environments): adicionar drawer rápido de variáveis, visualizador de cURL e refinar seletor de ambiente",
+    "targetVersion": "1.23.0"
+  },
+  {
+    "number": 58,
+    "title": "feat(collections): implementar herança de autenticação na coleção e corrigir tema nos painéis de ambiente",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/58",
+    "author": "Anderson",
+    "mergedAt": "2026-12-02T21:33:55-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "aa42c4e",
+    "summary": "Atualização recente: feat(collections): implementar herança de autenticação na coleção e corrigir tema nos painéis de ambiente",
+    "targetVersion": "1.24.0"
+  },
+  {
+    "number": 59,
+    "title": "feat(collections): importar scripts de teste de endpoints ao importar collections Postman",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/59",
+    "author": "Anderson",
+    "mergedAt": "2026-12-04T15:52:36-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "ed28811",
+    "summary": "Atualização recente: feat(collections): importar scripts de teste de endpoints ao importar collections Postman",
+    "targetVersion": "1.25.0"
+  },
+  {
+    "number": 60,
+    "title": "feat(collections): adicionar importação por pasta e remover ofuscamento do drawer de variáveis",
+    "url": "https://github.com/eusouanderson/Trex-Http-Client/pull/60",
+    "author": "Anderson",
+    "mergedAt": "2026-12-04T16:14:36-03:00",
+    "targetBranch": "main",
+    "mergeCommit": "ffee9ae",
+    "summary": "Atualização recente: feat(collections): adicionar importação por pasta e remover ofuscamento do drawer de variáveis",
+    "targetVersion": "1.26.0"
   }
 ]

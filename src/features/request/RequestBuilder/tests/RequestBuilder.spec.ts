@@ -220,4 +220,35 @@ describe('RequestBuilder Component', () => {
     await closeBtn.trigger('click');
     expect(wrapper.find('[data-testid="validation-banner"]').exists()).toBe(false);
   });
+
+  it('should pass inheritedAuth from parent collection to AuthEditor and indicate inherited auth on tab', async () => {
+    const { useCollections } = await import('../../../collections');
+    const { createCollection, updateCollection } = useCollections();
+    const { createTab } = useRequest();
+
+    const col = createCollection('Coleção Auth Builder');
+    updateCollection(col.id, {
+      auth: { type: 'bearer', token: 'tok-herdado', prefix: 'Bearer', enabled: true },
+    });
+
+    createTab({
+      collectionId: col.id,
+      auth: { type: 'inherit' },
+    });
+
+    const wrapper = mount(RequestBuilder);
+    const authBtn = wrapper.findAll('button').find((b) => b.text().includes('Autorização'));
+    expect(authBtn?.find('span.bg-dino-400').exists()).toBe(true);
+
+    await authBtn?.trigger('click');
+    expect(wrapper.text()).toContain('Coleção Auth Builder');
+    expect(wrapper.text()).toContain('Bearer Token');
+
+    const openCollectionBtn = wrapper.find('[data-testid="auth-open-collection-btn"]');
+    expect(openCollectionBtn.exists()).toBe(true);
+    await openCollectionBtn.trigger('click');
+    const { isCollectionSettingsOpen, closeCollectionSettings } = await import('../../../collections');
+    expect(isCollectionSettingsOpen.value).toBe(true);
+    closeCollectionSettings();
+  });
 });

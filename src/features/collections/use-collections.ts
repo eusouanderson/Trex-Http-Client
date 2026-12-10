@@ -38,6 +38,7 @@ interface UseCollectionsReturn {
   reorderCollections: (collections: Collection[]) => void;
   duplicateCollection: (collectionId: string) => Collection;
   clearCollectionStatuses: (collectionId: string) => void;
+  applyInheritAuthToItems: (collectionId: string) => Collection;
   exportCollection: (collectionId: string) => string;
   importCollection: (jsonString: string) => {
     collection: Collection;
@@ -136,6 +137,12 @@ const useCollections = (): UseCollectionsReturn => {
     syncState();
   };
 
+  const applyInheritAuthToItems = (collectionId: string): Collection => {
+    const updated = collectionService.applyInheritAuthToItems(collectionId);
+    syncState();
+    return updated;
+  };
+
   const exportCollection = (collectionId: string): string => {
     return collectionService.exportCollection(collectionId);
   };
@@ -169,6 +176,7 @@ const useCollections = (): UseCollectionsReturn => {
     reorderCollections,
     duplicateCollection,
     clearCollectionStatuses,
+    applyInheritAuthToItems,
     exportCollection,
     importCollection,
     selectItem,

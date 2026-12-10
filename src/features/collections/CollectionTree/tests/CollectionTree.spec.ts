@@ -202,18 +202,32 @@ describe('CollectionTree Component', () => {
     }
   });
 
-  it('should trigger file input on import button click and handle file import', async () => {
-    const wrapper = mount(CollectionTree);
-    const importBtn = wrapper.findAll('button').find(btn => btn.text().includes('Importar'));
+  it('should ask import mode and support both file and folder import', async () => {
+    const wrapper = mount(CollectionTree, {
+      global: {
+        stubs: {
+          teleport: true,
+        },
+      },
+    });
+    const importBtn = wrapper.findAll('button').find((btn) => btn.text().includes('Importar'));
     expect(importBtn).toBeDefined();
 
-    const fileInput = wrapper.find('input[type="file"]');
+    const fileInput = wrapper.find('input[aria-label="Importar arquivo de coleção ou ambiente JSON"]');
+    const folderInput = wrapper.find('input[aria-label="Importar pasta com coleções e ambientes JSON"]');
     expect(fileInput.exists()).toBe(true);
+    expect(folderInput.exists()).toBe(true);
 
-    // mock file click
-    const clickSpy = vi.spyOn(fileInput.element as HTMLInputElement, 'click');
+    const fileClickSpy = vi.spyOn(fileInput.element as HTMLInputElement, 'click');
+    const folderClickSpy = vi.spyOn(folderInput.element as HTMLInputElement, 'click');
+
     await importBtn?.trigger('click');
-    expect(clickSpy).toHaveBeenCalled();
+    expect(wrapper.text()).toContain('Como deseja importar?');
+
+    const fileModeBtn = wrapper.find('[data-testid="import-mode-file"]');
+    expect(fileModeBtn.exists()).toBe(true);
+    await fileModeBtn.trigger('click');
+    expect(fileClickSpy).toHaveBeenCalledTimes(1);
 
     const file = new File(['{"info": {"name": "Test"}, "item": []}'], 'collection.json', { type: 'application/json' });
     const envFile = new File(
@@ -229,29 +243,86 @@ describe('CollectionTree Component', () => {
     );
     Object.defineProperty(fileInput.element, 'files', {
       value: [file, envFile],
-      configurable: true
+      configurable: true,
     });
 
     const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
 
     await fileInput.trigger('change');
-    
-    await new Promise(resolve => setTimeout(resolve, 300));
-    
-    alertSpy.mockRestore();
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
     const tree = useCollectionTree();
-    const imported = tree.filteredCollections.value.find(c => c.name === 'Test');
-    expect(imported).toBeDefined();
+    expect(tree.filteredCollections.value.some((c) => c.name === 'Test')).toBe(true);
 
     const { environments } = useEnvironments();
     expect(environments.value.some((e) => e.name === 'Multi Import Env')).toBe(true);
 
+    await importBtn?.trigger('click');
+    const folderModeBtn = wrapper.find('[data-testid="import-mode-folder"]');
+    expect(folderModeBtn.exists()).toBe(true);
+    await folderModeBtn.trigger('click');
+    expect(folderClickSpy).toHaveBeenCalledTimes(1);
+    expect((folderInput.element as HTMLInputElement).webkitdirectory).toBe(true);
+
+    const folderColFile = new File(
+      [JSON.stringify({ info: { name: 'Folder Collection' }, item: [] })],
+      'folder-col.json',
+      { type: 'application/json' },
+    );
+    Object.defineProperty(folderColFile, 'webkitRelativePath', {
+      value: 'workspace/folder-col.json',
+      configurable: true,
+    });
+
+    const folderEnvFile = new File(
+      [
+        JSON.stringify({
+          name: 'Folder Env',
+          values: [{ key: 'apiKey', value: 'xyz', enabled: true }],
+          _postman_variable_scope: 'environment',
+        }),
+      ],
+      'folder-env.json',
+      { type: 'application/json' },
+    );
+    Object.defineProperty(folderEnvFile, 'webkitRelativePath', {
+      value: 'workspace/envs/folder-env.json',
+      configurable: true,
+    });
+
+    const ignoredReadme = new File(['# readme'], 'README.md', { type: 'text/markdown' });
+    Object.defineProperty(ignoredReadme, 'webkitRelativePath', {
+      value: 'workspace/README.md',
+      configurable: true,
+    });
+
+    Object.defineProperty(folderInput.element, 'files', {
+      value: [ignoredReadme, folderColFile, folderEnvFile],
+      configurable: true,
+    });
+
+    await folderInput.trigger('change');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await wrapper.vm.$nextTick();
+
+    expect(tree.filteredCollections.value.some((c) => c.name === 'Folder Collection')).toBe(true);
+    expect(environments.value.some((e) => e.name === 'Folder Env')).toBe(true);
+
+    const feedbackBanner = wrapper.find('[data-testid="import-feedback-banner"]');
+    expect(feedbackBanner.exists()).toBe(true);
+    expect(feedbackBanner.text()).toContain('1 coleção e 1 ambiente');
+
+    const closeFeedbackBtn = feedbackBanner.find('button[aria-label="Fechar aviso de importação"]');
+    await closeFeedbackBtn.trigger('click');
+    expect(wrapper.find('[data-testid="import-feedback-banner"]').exists()).toBe(false);
+
     Object.defineProperty(fileInput.element, 'files', {
       value: [],
-      configurable: true
+      configurable: true,
     });
     await fileInput.trigger('change');
+
+    alertSpy.mockRestore();
   });
 
   it('should render drag handles and handle drag reorder events', () => {
@@ -372,6 +443,20 @@ describe('CollectionTree Component', () => {
     expect(runnerModal.exists()).toBe(true);
     runnerModal.vm.$emit('close');
     await wrapper.vm.$nextTick();
+
+    const authBadgeBtn = wrapper.find('[data-testid="collection-auth-button"]');
+    expect(authBadgeBtn.exists()).toBe(true);
+    await authBadgeBtn.trigger('click');
+
+    const { collections, updateCollection } = (await import('../../use-collections')).useCollections();
+    const firstCol = collections.value[0];
+    if (firstCol) {
+      updateCollection(firstCol.id, {
+        auth: { type: 'bearer', token: 'col-tok', prefix: 'Bearer', enabled: true },
+      });
+      await wrapper.vm.$nextTick();
+      expect(authBadgeBtn.attributes('title')).toContain('Autorização da coleção ativa');
+    }
   }, 15000);
 });
 

@@ -83,6 +83,25 @@ interface ExecutionResult {
   validationIssues?: ValidationIssue[];
 }
 
+interface CurlGenerationOptions {
+  multiline?: boolean;
+  maskSecrets?: boolean;
+}
+
+interface CurlGenerationResult {
+  command: string;
+  resolvedUrl: string;
+  hasSecrets: boolean;
+}
+
+interface ICurlGeneratorService {
+  generate(
+    tab: RequestTab,
+    context?: PreparationContext,
+    options?: CurlGenerationOptions,
+  ): Promise<CurlGenerationResult>;
+}
+
 interface IRequestRunnerService {
   execute(
     tab: RequestTab,
@@ -106,6 +125,9 @@ export type {
   PreparationContext,
   PreparedRequest,
   ExecutionResult,
+  CurlGenerationOptions,
+  CurlGenerationResult,
+  ICurlGeneratorService,
   IRequestRunnerService,
   IRequestValidatorService,
 };

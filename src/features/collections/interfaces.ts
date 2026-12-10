@@ -1,6 +1,6 @@
 import type { HttpMethod } from '../../core/http/interfaces';
-
 import type { AuthConfig } from '../../core/security/interfaces';
+import type { Environment } from '../environments/interfaces';
 
 type CollectionItemType = 'request' | 'folder';
 
@@ -73,6 +73,7 @@ interface ICollectionService {
   reorderCollections(collections: Collection[]): void;
   duplicateCollection(collectionId: string): Collection;
   clearCollectionStatuses(collectionId: string): void;
+  applyInheritAuthToItems(collectionId: string): Collection;
   exportCollection(collectionId: string): string;
   importCollection(jsonString: string): {
     collection: Collection;
@@ -185,17 +186,50 @@ interface PostmanBody {
   urlencoded?: PostmanUrlEncoded[];
 }
 
+interface PostmanAuthAttribute {
+  key?: string;
+  value?: unknown;
+  type?: string;
+}
+
+type PostmanAuthParams = PostmanAuthAttribute[] | Record<string, unknown>;
+
+interface PostmanAuth {
+  type?: string;
+  bearer?: PostmanAuthParams;
+  basic?: PostmanAuthParams;
+  apikey?: PostmanAuthParams;
+  oauth2?: PostmanAuthParams;
+}
+
 interface PostmanRequest {
   method?: string;
   url?: string | PostmanUrl;
   header?: PostmanHeader[];
   body?: PostmanBody;
+  auth?: PostmanAuth;
+}
+
+interface PostmanEventScript {
+  id?: string;
+  type?: string;
+  exec?: string[] | string;
+  name?: string;
+}
+
+interface PostmanEvent {
+  id?: string;
+  listen?: string;
+  disabled?: boolean;
+  script?: PostmanEventScript;
 }
 
 interface PostmanItem {
   name?: string;
   item?: PostmanItem[];
   request?: PostmanRequest;
+  auth?: PostmanAuth;
+  event?: PostmanEvent[];
 }
 
 interface PostmanInfo {
@@ -212,6 +246,8 @@ interface PostmanCollection {
   info?: PostmanInfo;
   item?: PostmanItem[];
   variable?: PostmanVariable[];
+  auth?: PostmanAuth;
+  event?: PostmanEvent[];
 }
 
 
@@ -245,9 +281,36 @@ interface RawTrexCollection {
   items?: RawTrexItem[];
 }
 
+type CollectionImportMode = 'file' | 'folder';
+
+interface CollectionImportFileEntry {
+  name: string;
+  relativePath: string;
+  content: string;
+}
+
+interface CollectionImportBatchResult {
+  importedCollectionsCount: number;
+  importedEnvironmentsCount: number;
+  importedCollectionIds: string[];
+  importedEnvironmentIds: string[];
+  skippedCount: number;
+  failedFileNames: string[];
+}
+
+interface CollectionImportCallbacks {
+  importCollection: (jsonString: string) => {
+    collection: Collection;
+    variables: ParsedCollectionVariable[];
+  };
+  createEnvironment: (name: string) => Environment;
+  updateEnvironment: (environment: Environment) => void;
+  importEnvironment: (jsonString: string) => Environment;
+}
+
 
 export type {
-  Collection, CollectionItem, CollectionItemType, CollectionRunItemResult, CollectionRunItemTestResult, CollectionRunReport, CreateItemInput, GenericCollectionProbe, ICollectionParserService, ICollectionRunnerService, ICollectionService,
-  ILocalCollectionRepository, ParsedCollectionItem, ParsedCollectionResult, ParsedCollectionVariable, PostmanBody, PostmanCollection, PostmanHeader, PostmanInfo, PostmanItem, PostmanRequest, PostmanUrl, PostmanUrlEncoded, PostmanVariable, RawTrexCollection, RawTrexItem, TrexInfo
+  Collection, CollectionImportBatchResult, CollectionImportCallbacks, CollectionImportFileEntry, CollectionImportMode, CollectionItem, CollectionItemType, CollectionRunItemResult, CollectionRunItemTestResult, CollectionRunReport, CreateItemInput, GenericCollectionProbe, ICollectionParserService, ICollectionRunnerService, ICollectionService,
+  ILocalCollectionRepository, ParsedCollectionItem, ParsedCollectionResult, ParsedCollectionVariable, PostmanAuth, PostmanAuthAttribute, PostmanAuthParams, PostmanBody, PostmanCollection, PostmanEvent, PostmanEventScript, PostmanHeader, PostmanInfo, PostmanItem, PostmanRequest, PostmanUrl, PostmanUrlEncoded, PostmanVariable, RawTrexCollection, RawTrexItem, TrexInfo
 };
 

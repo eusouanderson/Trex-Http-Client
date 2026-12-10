@@ -162,7 +162,12 @@ describe('useAppLayout', () => {
     if (realItem) {
       layout.handleSelectItem(realItem);
       expect(layout.tabs.value.some((t) => t.id === realItem.id)).toBe(true);
+      const realTab = layout.tabs.value.find((t) => t.id === realItem.id);
+      expect(realTab?.auth).toEqual({ type: 'inherit' });
     }
+
+    const detachedTab = layout.tabs.value.find((t) => t.id === 'custom-item-1');
+    expect(detachedTab?.auth).toEqual({ type: 'none' });
   });
 
   it('should compute customThemeStyles when a custom theme is selected', () => {
@@ -202,9 +207,17 @@ describe('useAppLayout', () => {
     updateSettings({ theme: 'custom-layout-test' });
     expect(layout.customThemeStyles.value['--color-surface-ground-rgb']).toBeDefined();
     expect(layout.customThemeStyles.value['--color-accent-rgb']).toBeDefined();
+    expect(document.documentElement.classList.contains('theme-custom-layout-test')).toBe(true);
+    expect(document.documentElement.style.getPropertyValue('--color-surface-ground-rgb')).toBe('17 34 51');
+
+    updateSettings({ theme: 'brachiosaurus-light', density: 'compact' });
+    expect(document.documentElement.classList.contains('theme-brachiosaurus-light')).toBe(true);
+    expect(document.documentElement.classList.contains('density-compact')).toBe(true);
+    expect(document.documentElement.style.getPropertyValue('--color-surface-ground-rgb')).toBe('');
 
     resetSettings();
     expect(layout.customThemeStyles.value).toEqual({});
+    expect(document.documentElement.classList.contains('theme-dino')).toBe(true);
   });
 
   it('manages command palette and environment manager events', () => {
@@ -223,5 +236,38 @@ describe('useAppLayout', () => {
     expect(layout.isCommandPaletteOpen.value).toBe(false);
     layout.closeCommandPalette();
     expect(layout.isCommandPaletteOpen.value).toBe(false);
+  });
+
+  it('should toggle env quick drawer and curl drawer mutually exclusively', () => {
+    const layout = useAppLayout();
+
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(false);
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+
+    layout.toggleEnvQuickDrawer();
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(true);
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+
+    layout.toggleCurlDrawer();
+    expect(layout.isCurlDrawerOpen.value).toBe(true);
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(false);
+
+    layout.toggleEnvQuickDrawer();
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(true);
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+
+    layout.closeEnvQuickDrawer();
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(false);
+
+    layout.toggleCurlDrawer();
+    expect(layout.isCurlDrawerOpen.value).toBe(true);
+    layout.closeCurlDrawer();
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+
+    layout.toggleCurlDrawer();
+    layout.openEnvironmentManager();
+    expect(layout.isCurlDrawerOpen.value).toBe(false);
+    expect(layout.isEnvQuickDrawerOpen.value).toBe(false);
+    expect(layout.isEnvironmentManagerOpen.value).toBe(true);
   });
 });

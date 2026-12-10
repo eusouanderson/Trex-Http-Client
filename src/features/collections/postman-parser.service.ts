@@ -1,8 +1,21 @@
 import type { HttpMethod } from '../../core/http/interfaces';
+import type { AuthConfig } from '../../core/security/interfaces';
 import type { CreateItemInput, PostmanCollection, PostmanItem, PostmanRequest } from './interfaces';
+import { PostmanAuthMapperService } from './postman-auth-mapper.service';
+import { PostmanEventMapperService } from './postman-event-mapper.service';
 
-export class PostmanParserService {
-  public parse(jsonString: string): { name: string; items: CreateItemInput[]; variables: { key: string; value: string; enabled: boolean }[] } {
+class PostmanParserService {
+  constructor(
+    private readonly authMapper = new PostmanAuthMapperService(),
+    private readonly eventMapper = new PostmanEventMapperService(),
+  ) {}
+
+  public parse(jsonString: string): {
+    name: string;
+    auth?: AuthConfig;
+    items: CreateItemInput[];
+    variables: { key: string; value: string; enabled: boolean }[];
+  } {
     let parsed: PostmanCollection | null = null;
     try {
       parsed = JSON.parse(jsonString) as PostmanCollection;
@@ -19,8 +32,11 @@ export class PostmanParserService {
       throw new Error('Invalid Postman structure');
     }
 
+    const collectionAuth = this.authMapper.map(parsed.auth);
+    const collectionTestScript = this.eventMapper.extractTestScript(parsed.event);
+
     const items: CreateItemInput[] = [];
-    this.flattenItems(parsed.item, items, '');
+    this.flattenItems(parsed.item, items, '', undefined, collectionTestScript);
 
     const variables = Array.isArray(parsed.variable)
       ? parsed.variable
@@ -34,6 +50,7 @@ export class PostmanParserService {
 
     return {
       name: parsed.info.name,
+      auth: collectionAuth,
       items,
       variables,
     };
@@ -43,20 +60,36 @@ export class PostmanParserService {
     postmanItems: PostmanItem[],
     result: CreateItemInput[],
     currentPath: string,
+    inheritedFolderAuth?: AuthConfig,
+    inheritedTestScript?: string,
   ): void {
     for (const item of postmanItems) {
       const itemName = item.name ?? 'Unnamed';
       const fullPath = currentPath !== '' ? `${currentPath} / ${itemName}` : itemName;
 
       if (Array.isArray(item.item) && item.item.length > 0) {
-        this.flattenItems(item.item, result, fullPath);
+        const folderAuth = this.authMapper.map(item.auth) ?? inheritedFolderAuth;
+        const folderTestScript = this.eventMapper.combineTestScripts(
+          inheritedTestScript,
+          this.eventMapper.extractTestScript(item.event),
+        );
+        this.flattenItems(item.item, result, fullPath, folderAuth, folderTestScript);
       } else if (item.request !== undefined) {
-        result.push(this.mapRequest(item.request, fullPath));
+        const itemTestScript = this.eventMapper.combineTestScripts(
+          inheritedTestScript,
+          this.eventMapper.extractTestScript(item.event),
+        );
+        result.push(this.mapRequest(item.request, fullPath, inheritedFolderAuth, itemTestScript));
       }
     }
   }
 
-  private mapRequest(request: PostmanRequest, name: string): CreateItemInput {
+  private mapRequest(
+    request: PostmanRequest,
+    name: string,
+    inheritedFolderAuth?: AuthConfig,
+    testScript?: string,
+  ): CreateItemInput {
     const headers: Record<string, string> = {};
     if (Array.isArray(request.header)) {
       for (const h of request.header) {
@@ -111,7 +144,8 @@ export class PostmanParserService {
     }
 
     const m = request.method as HttpMethod | undefined;
-    return {
+    const mappedAuth = this.authMapper.map(request.auth) ?? inheritedFolderAuth;
+    const itemInput: CreateItemInput = {
       name,
       type: 'request',
       method: m ?? 'GET',
@@ -120,5 +154,17 @@ export class PostmanParserService {
       params,
       body,
     };
+
+    if (mappedAuth) {
+      itemInput.auth = mappedAuth;
+    }
+
+    if (testScript !== undefined) {
+      itemInput.testScript = testScript;
+    }
+
+    return itemInput;
   }
 }
+
+export { PostmanParserService };

@@ -1,11 +1,21 @@
-import type { ComputedRef, Ref } from 'vue';
+import type { ComponentPublicInstance, ComputedRef, Ref } from 'vue';
 import { computed, ref, watch } from 'vue';
-import { Copy, Download, Eraser, Pencil, Plus, Rocket, Trash2 } from 'lucide-vue-next';
+import { Copy, Download, Eraser, Pencil, Plus, Rocket, ShieldCheck, Trash2 } from 'lucide-vue-next';
+import { AuthSummaryService } from '../../../core/security';
 import { useRequest } from '../../request';
-import type { Collection, CollectionItem } from '../interfaces';
+import type { Collection, CollectionImportMode, CollectionItem } from '../interfaces';
+import { CollectionImportService } from '../collection-import.service';
+import {
+  closeCollectionSettings,
+  isCollectionSettingsOpen,
+  openCollectionSettings,
+  settingsCollection,
+} from '../CollectionSettingsDrawer';
 import { useCollections } from '../use-collections';
 import { useEnvironments } from '../../environments/use-environments';
 import type { ContextMenuItem } from '../../../shared/ui/ContextMenu';
+
+const authSummaryService = new AuthSummaryService();
 
 const expandedSet = ref<Set<string>>(new Set(['col-default-trex']));
 const searchQueryState = ref<string>('');
@@ -38,7 +48,21 @@ interface UseCollectionTreeReturn {
   cancelRenameCollection: () => void;
   importCollection: (jsonString: string) => void;
   importPostmanCollection: (jsonString: string) => void;
-  handleFilesImport: (files: FileList | null) => void;
+  setFileInputRef: (element: Element | ComponentPublicInstance | null) => void;
+  setFolderInputRef: (element: Element | ComponentPublicInstance | null) => void;
+  isImportModalOpen: Ref<boolean>;
+  importFeedback: Ref<string | null>;
+  openImportModal: () => void;
+  closeImportModal: () => void;
+  clearImportFeedback: () => void;
+  triggerFileInput: () => void;
+  triggerFolderInput: () => void;
+  handleFileInputChange: (event: Event) => Promise<void>;
+  handleFolderInputChange: (event: Event) => Promise<void>;
+  handleFilesImport: (
+    files: FileList | File[] | null,
+    mode?: CollectionImportMode,
+  ) => Promise<void>;
   isDraggableDisabled: ComputedRef<boolean>;
   handleReorderCollections: (newCollections: Collection[]) => void;
   handleReorderItems: (colId: string, newItems: CollectionItem[]) => void;
@@ -52,6 +76,11 @@ interface UseCollectionTreeReturn {
   runnerModalCollection: Ref<Collection | null>;
   openRunnerModal: (collection: Collection) => void;
   closeRunnerModal: () => void;
+  isCollectionSettingsOpen: ComputedRef<boolean>;
+  settingsCollection: ComputedRef<Collection | null>;
+  openCollectionSettings: (collectionId: string) => void;
+  closeCollectionSettings: () => void;
+  hasCollectionAuth: (collection: Collection) => boolean;
   duplicateCol: (collectionId: string) => void;
   clearStatusesCol: (collectionId: string) => void;
   exportCol: (collectionId: string) => void;
@@ -77,8 +106,26 @@ const useCollectionTree = (
     importCollection: importCollectionDomain,
     selectItem,
   } = useCollections();
-  const { createEnvironment, updateEnvironment, importEnvironment } = useEnvironments();
+  const {
+    createEnvironment,
+    updateEnvironment,
+    importEnvironment,
+    activeEnvironment,
+    setActiveEnvironment,
+  } = useEnvironments();
   const { renameTab, closeTab } = useRequest();
+
+  const collectionImportService = new CollectionImportService({
+    importCollection: importCollectionDomain,
+    createEnvironment,
+    updateEnvironment,
+    importEnvironment,
+  });
+
+  const fileInputRef = ref<HTMLInputElement | null>(null);
+  const folderInputRef = ref<HTMLInputElement | null>(null);
+  const isImportModalOpen = ref<boolean>(false);
+  const importFeedback = ref<string | null>(null);
 
   watch(
     selectedItemId,
@@ -152,6 +199,7 @@ const useCollectionTree = (
       type: 'request',
       method: 'GET',
       url: 'https://eusouanderson.github.io/Trex-Http-Client/get',
+      auth: { type: 'inherit' },
     });
     const updated = new Set(expandedSet.value);
     updated.add(colId);
@@ -242,32 +290,44 @@ const useCollectionTree = (
     editingCollectionNameState.value = '';
   };
 
+  const expandImportedCollections = (collectionIds: string[]): void => {
+    if (collectionIds.length === 0) {
+      return;
+    }
+    const updated = new Set(expandedSet.value);
+    for (const collectionId of collectionIds) {
+      updated.add(collectionId);
+    }
+    expandedSet.value = updated;
+  };
+
+  const formatImportFeedback = (
+    collectionsCount: number,
+    environmentsCount: number,
+  ): string | null => {
+    const parts: string[] = [];
+    if (collectionsCount > 0) {
+      parts.push(`${String(collectionsCount)} ${collectionsCount === 1 ? 'coleção' : 'coleções'}`);
+    }
+    if (environmentsCount > 0) {
+      parts.push(`${String(environmentsCount)} ${environmentsCount === 1 ? 'ambiente' : 'ambientes'}`);
+    }
+    if (parts.length === 0) {
+      return null;
+    }
+    return `Importado: ${parts.join(' e ')}.`;
+  };
+
   const importCollection = (jsonString: string): void => {
     try {
-      const { collection, variables } = importCollectionDomain(jsonString);
-
-      if (variables.length > 0) {
-        const env = createEnvironment(collection.name);
-        env.variables = variables.map((v) => ({
-          id: crypto.randomUUID(),
-          key: v.key,
-          value: v.value,
-          enabled: v.enabled,
-        }));
-        updateEnvironment(env);
+      const outcome = collectionImportService.importJson(jsonString);
+      if (outcome.kind === 'collection') {
+        expandImportedCollections([outcome.id]);
       }
-
-      const updated = new Set(expandedSet.value);
-      updated.add(collection.id);
-      expandedSet.value = updated;
     } catch {
-      try {
-        importEnvironment(jsonString);
-      } catch {
-        window.alert(
-          'Erro ao importar arquivo. Certifique-se de que o arquivo é uma collection ou environment válido do Trex ou do Postman.',
-        );
-      }
+      window.alert(
+        'Erro ao importar arquivo. Certifique-se de que o arquivo é uma collection ou environment válido do Trex ou do Postman.',
+      );
     }
   };
 
@@ -275,20 +335,87 @@ const useCollectionTree = (
     importCollection(jsonString);
   };
 
-  const handleFilesImport = (files: FileList | null): void => {
+  const openImportModal = (): void => {
+    isImportModalOpen.value = true;
+  };
+
+  const closeImportModal = (): void => {
+    isImportModalOpen.value = false;
+  };
+
+  const clearImportFeedback = (): void => {
+    importFeedback.value = null;
+  };
+
+  const setFileInputRef = (element: Element | ComponentPublicInstance | null): void => {
+    fileInputRef.value = element instanceof HTMLInputElement ? element : null;
+  };
+
+  const setFolderInputRef = (element: Element | ComponentPublicInstance | null): void => {
+    folderInputRef.value = element instanceof HTMLInputElement ? element : null;
+  };
+
+  const triggerFileInput = (): void => {
+    closeImportModal();
+    fileInputRef.value?.click();
+  };
+
+  const triggerFolderInput = (): void => {
+    closeImportModal();
+    if (folderInputRef.value) {
+      folderInputRef.value.webkitdirectory = true;
+      folderInputRef.value.click();
+    }
+  };
+
+  const handleFilesImport = async (
+    files: FileList | File[] | null,
+    mode: CollectionImportMode = 'file',
+  ): Promise<void> => {
     if (files === null || files.length === 0) {
       return;
     }
-    Array.from(files).forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result;
-        if (typeof result === 'string') {
-          importCollection(result);
-        }
-      };
-      reader.readAsText(file);
-    });
+
+    const result = await collectionImportService.importFiles(files, mode);
+    expandImportedCollections(result.importedCollectionIds);
+
+    const firstImportedEnvId = result.importedEnvironmentIds[0];
+    if (firstImportedEnvId !== undefined && activeEnvironment.value === null) {
+      setActiveEnvironment(firstImportedEnvId);
+    }
+
+    const feedback = formatImportFeedback(
+      result.importedCollectionsCount,
+      result.importedEnvironmentsCount,
+    );
+
+    if (feedback !== null) {
+      importFeedback.value = feedback;
+      return;
+    }
+
+    if (mode === 'folder') {
+      window.alert(
+        'Nenhuma collection ou environment válido encontrado na pasta selecionada.',
+      );
+      return;
+    }
+
+    window.alert(
+      'Erro ao importar arquivo. Certifique-se de que o arquivo é uma collection ou environment válido do Trex ou do Postman.',
+    );
+  };
+
+  const handleFileInputChange = async (event: Event): Promise<void> => {
+    const target = event.target as HTMLInputElement;
+    await handleFilesImport(target.files, 'file');
+    target.value = '';
+  };
+
+  const handleFolderInputChange = async (event: Event): Promise<void> => {
+    const target = event.target as HTMLInputElement;
+    await handleFilesImport(target.files, 'folder');
+    target.value = '';
   };
 
   const isDraggableDisabled = computed<boolean>(() => {
@@ -336,6 +463,10 @@ const useCollectionTree = (
     runnerModalCollection.value = null;
   };
 
+  const hasCollectionAuth = (collection: Collection): boolean => {
+    return authSummaryService.summarize(collection.auth).isConfigured;
+  };
+
   const duplicateCol = (collectionId: string): void => {
     const duplicated = duplicateCollection(collectionId);
     const updated = new Set(expandedSet.value);
@@ -376,6 +507,14 @@ const useCollectionTree = (
     }
 
     return [
+      {
+        id: 'collection-auth',
+        label: 'Autorização / Configurar',
+        icon: ShieldCheck,
+        action: () => {
+          openCollectionSettings(col.id);
+        },
+      },
       {
         id: 'run-collection',
         label: 'Executar Coleção',
@@ -462,6 +601,17 @@ const useCollectionTree = (
     cancelRenameCollection,
     importCollection,
     importPostmanCollection,
+    setFileInputRef,
+    setFolderInputRef,
+    isImportModalOpen,
+    importFeedback,
+    openImportModal,
+    closeImportModal,
+    clearImportFeedback,
+    triggerFileInput,
+    triggerFolderInput,
+    handleFileInputChange,
+    handleFolderInputChange,
     handleFilesImport,
     isDraggableDisabled,
     handleReorderCollections,
@@ -476,6 +626,11 @@ const useCollectionTree = (
     runnerModalCollection,
     openRunnerModal,
     closeRunnerModal,
+    isCollectionSettingsOpen,
+    settingsCollection,
+    openCollectionSettings,
+    closeCollectionSettings,
+    hasCollectionAuth,
     duplicateCol,
     clearStatusesCol,
     exportCol,

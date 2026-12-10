@@ -1,6 +1,8 @@
 import type { CustomTheme, CustomThemeColors } from './interfaces';
 
 class ThemeStyleService {
+  private appliedCustomCssKeys: string[] = [];
+
   public readonly hexToRgb = (input: string): string => {
     const trimmed = input.trim();
     if (/^\d+\s+\d+\s+\d+$/.test(trimmed)) {
@@ -69,6 +71,36 @@ class ThemeStyleService {
     customTheme: CustomTheme,
   ): Record<string, string> => {
     return this.colorsToCssVariables(customTheme.colors);
+  };
+
+  public readonly syncDocumentTheme = (
+    theme: string,
+    density: string,
+    customStyles: Record<string, string>,
+    targetDocument: Document | null = document,
+  ): void => {
+    if (!targetDocument) {
+      return;
+    }
+
+    const root = targetDocument.documentElement;
+    const classesToRemove = Array.from(root.classList).filter(
+      (className) => className.startsWith('theme-') || className.startsWith('density-'),
+    );
+    if (classesToRemove.length > 0) {
+      root.classList.remove(...classesToRemove);
+    }
+    root.classList.add(`theme-${theme}`, `density-${density}`);
+
+    for (const key of this.appliedCustomCssKeys) {
+      root.style.removeProperty(key);
+    }
+
+    const entries = Object.entries(customStyles);
+    for (const [key, value] of entries) {
+      root.style.setProperty(key, value);
+    }
+    this.appliedCustomCssKeys = entries.map(([key]) => key);
   };
 }
 

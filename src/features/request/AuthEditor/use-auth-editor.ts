@@ -1,15 +1,24 @@
-import { computed, ref } from 'vue';
+import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue';
+import { AuthSummaryService } from '../../../core/security';
 import type {
   ApiKeyAuthConfig,
   ApiKeyPlacement,
   AuthConfig,
+  AuthSummary,
   AuthType,
   BasicAuthConfig,
   BearerAuthConfig,
   CustomAuthConfig,
   OAuth2Config,
 } from '../../../core/security/interfaces';
-import type { AuthEditorEmits, AuthTypeOption, UseAuthEditorReturn } from './interfaces';
+import type {
+  AuthEditorOptions,
+  AuthEditorUpdateEmit,
+  AuthTypeOption,
+  UseAuthEditorReturn,
+} from './interfaces';
+
+const authSummaryService = new AuthSummaryService();
 
 const authTypeOptions: AuthTypeOption[] = [
   { type: 'none', label: 'No Auth', description: 'Nenhuma autenticação anexada' },
@@ -23,16 +32,47 @@ const authTypeOptions: AuthTypeOption[] = [
 
 const useAuthEditor = (
   initialValue?: AuthConfig,
-  inheritedAuth?: AuthConfig | null,
-  emit?: AuthEditorEmits,
+  inheritedAuth?: MaybeRefOrGetter<AuthConfig | null | undefined>,
+  emit?: AuthEditorUpdateEmit,
+  options?: AuthEditorOptions,
 ): UseAuthEditorReturn => {
   const currentAuth = ref<AuthConfig>(initialValue ?? { type: 'none' });
   const isSecretVisible = ref<boolean>(false);
 
   const authType = computed<AuthType>(() => currentAuth.value.type);
+  const resolvedInheritedAuth = computed<AuthConfig | null>(
+    () => toValue(inheritedAuth) ?? null,
+  );
+  const availableAuthTypeOptions = computed<AuthTypeOption[]>(() => {
+    const allowInherit = toValue(options?.allowInherit) !== false;
+    return allowInherit
+      ? authTypeOptions
+      : authTypeOptions.filter((option) => option.type !== 'inherit');
+  });
+  const inheritedAuthSummary = computed<AuthSummary>(() =>
+    authSummaryService.summarize(resolvedInheritedAuth.value),
+  );
+  const hasInheritedAuth = computed<boolean>(
+    () => inheritedAuthSummary.value.isConfigured,
+  );
+  const inheritedCollectionName = computed<string | null>(
+    () => toValue(options?.inheritedCollectionName) ?? null,
+  );
+  const canOpenCollectionAuth = computed<boolean>(
+    () =>
+      options?.onOpenCollectionAuth !== undefined &&
+      toValue(options.allowInherit) !== false &&
+      (inheritedCollectionName.value ?? '').trim().length > 0,
+  );
 
   const toggleSecretVisibility = (): void => {
     isSecretVisible.value = !isSecretVisible.value;
+  };
+
+  const openCollectionAuth = (): void => {
+    if (options?.onOpenCollectionAuth) {
+      options.onOpenCollectionAuth();
+    }
   };
 
   const notifyChange = (updated: AuthConfig): void => {
@@ -142,11 +182,17 @@ const useAuthEditor = (
 
   return {
     authTypeOptions,
+    availableAuthTypeOptions,
     currentAuth,
     authType,
     isSecretVisible,
-    inheritedAuth,
+    inheritedAuth: resolvedInheritedAuth.value,
+    inheritedAuthSummary,
+    hasInheritedAuth,
+    inheritedCollectionName,
+    canOpenCollectionAuth,
     toggleSecretVisibility,
+    openCollectionAuth,
     setAuthType,
     updateBearerToken,
     updateBasicAuth,

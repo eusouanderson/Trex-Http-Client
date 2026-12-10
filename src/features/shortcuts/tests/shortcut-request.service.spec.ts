@@ -142,7 +142,7 @@ describe('ShortcutRequestService', () => {
       params: {},
       headers: {},
       body: '',
-      auth: { type: 'none' },
+      auth: { type: 'inherit' },
       testScript: '',
     });
 
@@ -155,7 +155,7 @@ describe('ShortcutRequestService', () => {
       headers: [],
       bodyType: 'none',
       body: '',
-      auth: { type: 'none' },
+      auth: { type: 'inherit' },
       testScript: '',
       isDirty: false,
     });

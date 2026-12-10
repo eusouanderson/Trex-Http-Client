@@ -1,7 +1,12 @@
 import type { ComputedRef, Ref } from 'vue';
-import { computed, ref } from 'vue';
-import { useCollections } from '../../features/collections';
-import type { CollectionItem } from '../../features/collections/interfaces';
+import { computed, ref, watch } from 'vue';
+import {
+  closeCollectionSettings,
+  isCollectionSettingsOpen,
+  settingsCollection,
+  useCollections,
+} from '../../features/collections';
+import type { Collection, CollectionItem } from '../../features/collections/interfaces';
 import { useRequest } from '../../features/request';
 import { useSettings } from '../../features/settings';
 import { useShortcuts } from '../../features/shortcuts';
@@ -43,8 +48,17 @@ interface UseAppLayoutReturn {
   isEnvironmentManagerOpen: Ref<boolean>;
   openEnvironmentManager: () => void;
   closeEnvironmentManager: () => void;
+  isEnvQuickDrawerOpen: Ref<boolean>;
+  toggleEnvQuickDrawer: () => void;
+  closeEnvQuickDrawer: () => void;
+  isCurlDrawerOpen: Ref<boolean>;
+  toggleCurlDrawer: () => void;
+  closeCurlDrawer: () => void;
   isCommandPaletteOpen: Ref<boolean>;
   closeCommandPalette: () => void;
+  isCollectionSettingsOpen: ComputedRef<boolean>;
+  settingsTargetCollection: ComputedRef<Collection | null>;
+  closeCollectionSettings: () => void;
 }
 
 const useAppLayout = (): UseAppLayoutReturn => {
@@ -78,6 +92,14 @@ const useAppLayout = (): UseAppLayoutReturn => {
     }
     return themeStyleService.getThemeStyle(current);
   });
+
+  watch(
+    [() => settings.value.theme, () => settings.value.density, customThemeStyles],
+    ([theme, density, styles]) => {
+      themeStyleService.syncDocumentTheme(theme, density, styles);
+    },
+    { immediate: true, flush: 'sync' },
+  );
 
   const sidebarPanelClass = computed<string>(() => {
     return settings.value.panelLayout === 'separated'
@@ -174,18 +196,47 @@ const useAppLayout = (): UseAppLayoutReturn => {
       headers: headersList,
       bodyType: hasBody ? 'json' : 'none',
       body: item.body ?? '',
-      auth: item.auth ? { ...item.auth } : { type: 'none' },
+      auth: item.auth ? { ...item.auth } : (parentCol ? { type: 'inherit' } : { type: 'none' }),
       testScript: item.testScript ?? '',
       isDirty: false,
     });
   };
 
   const isEnvManagerOpen = ref(false);
+  const isEnvQuickDrawerOpen = ref(false);
+  const isCurlDrawerOpen = ref(false);
+
   const openEnvironmentManager = (): void => {
+    isEnvQuickDrawerOpen.value = false;
+    isCurlDrawerOpen.value = false;
     isEnvManagerOpen.value = true;
   };
   const closeEnvironmentManager = (): void => {
     isEnvManagerOpen.value = false;
+  };
+
+  const toggleEnvQuickDrawer = (): void => {
+    const next = !isEnvQuickDrawerOpen.value;
+    isEnvQuickDrawerOpen.value = next;
+    if (next) {
+      isCurlDrawerOpen.value = false;
+    }
+  };
+
+  const closeEnvQuickDrawer = (): void => {
+    isEnvQuickDrawerOpen.value = false;
+  };
+
+  const toggleCurlDrawer = (): void => {
+    const next = !isCurlDrawerOpen.value;
+    isCurlDrawerOpen.value = next;
+    if (next) {
+      isEnvQuickDrawerOpen.value = false;
+    }
+  };
+
+  const closeCurlDrawer = (): void => {
+    isCurlDrawerOpen.value = false;
   };
 
   if (typeof window !== 'undefined') {
@@ -221,8 +272,17 @@ const useAppLayout = (): UseAppLayoutReturn => {
     isEnvironmentManagerOpen: isEnvManagerOpen,
     openEnvironmentManager,
     closeEnvironmentManager,
+    isEnvQuickDrawerOpen,
+    toggleEnvQuickDrawer,
+    closeEnvQuickDrawer,
+    isCurlDrawerOpen,
+    toggleCurlDrawer,
+    closeCurlDrawer,
     isCommandPaletteOpen,
     closeCommandPalette,
+    isCollectionSettingsOpen,
+    settingsTargetCollection: settingsCollection,
+    closeCollectionSettings,
   };
 };
 

@@ -111,4 +111,33 @@ describe('ThemeStyleService', () => {
     expect(style['--color-accent-rgb']).toBe('34 197 94');
     expect(style['--color-text-main-rgb']).toBe('250 248 245');
   });
+
+  it('should sync theme class, density class, and custom css variables on documentElement', () => {
+    const syncService = new ThemeStyleService();
+    document.documentElement.className = 'theme-old density-old custom-keep';
+
+    syncService.syncDocumentTheme('brachiosaurus-light', 'compact', {
+      '--color-surface-ground-rgb': '248 250 252',
+      '--color-accent-rgb': '14 165 233',
+    });
+
+    expect(document.documentElement.classList.contains('theme-old')).toBe(false);
+    expect(document.documentElement.classList.contains('density-old')).toBe(false);
+    expect(document.documentElement.classList.contains('custom-keep')).toBe(true);
+    expect(document.documentElement.classList.contains('theme-brachiosaurus-light')).toBe(true);
+    expect(document.documentElement.classList.contains('density-compact')).toBe(true);
+    expect(document.documentElement.style.getPropertyValue('--color-surface-ground-rgb')).toBe('248 250 252');
+    expect(document.documentElement.style.getPropertyValue('--color-accent-rgb')).toBe('14 165 233');
+
+    syncService.syncDocumentTheme('raptor-dracula', 'comfortable', {});
+
+    expect(document.documentElement.classList.contains('theme-brachiosaurus-light')).toBe(false);
+    expect(document.documentElement.classList.contains('density-compact')).toBe(false);
+    expect(document.documentElement.classList.contains('theme-raptor-dracula')).toBe(true);
+    expect(document.documentElement.classList.contains('density-comfortable')).toBe(true);
+    expect(document.documentElement.style.getPropertyValue('--color-surface-ground-rgb')).toBe('');
+    expect(document.documentElement.style.getPropertyValue('--color-accent-rgb')).toBe('');
+
+    syncService.syncDocumentTheme('dino', 'comfortable', {}, null);
+  });
 });

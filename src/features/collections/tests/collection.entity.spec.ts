@@ -266,6 +266,31 @@ describe('CollectionEntity', () => {
     const entity = new CollectionEntity([]);
     expect(() => entity.export('not-found')).toThrow('Collection not found: not-found');
   });
+
+  it('should apply inherit auth to all request items in a collection while preserving folders', () => {
+    const entity = new CollectionEntity([]);
+    const col = entity.create('Auth Batch Col');
+    const folder = entity.addItem(col.id, { name: 'Pasta', type: 'folder' });
+    entity.addItem(col.id, {
+      name: 'Req 1',
+      type: 'request',
+      auth: { type: 'none' },
+    });
+    entity.addItem(col.id, {
+      name: 'Req 2',
+      type: 'request',
+      auth: { type: 'bearer', token: 'old', enabled: true },
+    });
+
+    const updated = entity.applyInheritAuthToItems(col.id);
+    expect(updated.items.find((i) => i.id === folder.id)?.auth).toBeUndefined();
+    expect(updated.items[1]?.auth).toEqual({ type: 'inherit' });
+    expect(updated.items[2]?.auth).toEqual({ type: 'inherit' });
+
+    expect(() => entity.applyInheritAuthToItems('missing-col')).toThrow(
+      'Collection not found: missing-col',
+    );
+  });
 });
 
 

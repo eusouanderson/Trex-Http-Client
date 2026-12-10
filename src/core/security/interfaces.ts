@@ -121,6 +121,16 @@ interface ISecuritySecretsMasker {
   maskUrl(url: string, secrets: string[]): string;
 }
 
+interface AuthSummary {
+  label: string;
+  detail: string;
+  isConfigured: boolean;
+}
+
+interface IAuthSummaryService {
+  summarize(auth?: AuthConfig | null): AuthSummary;
+}
+
 export type {
   AuthType,
   ApiKeyPlacement,
@@ -141,5 +151,7 @@ export type {
   IAuthProvider,
   IAuthRegistry,
   ISecuritySecretsMasker,
+  AuthSummary,
+  IAuthSummaryService,
 };
 

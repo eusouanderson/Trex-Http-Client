@@ -135,6 +135,7 @@ describe('useCollectionTree', () => {
     }
 
     const item1 = tree.addNewRequest(tempCol.id, 'Req Temp 1');
+    expect(item1.auth).toEqual({ type: 'inherit' });
     const item2 = tree.addNewRequest(tempCol.id, 'Req Temp 2');
 
     openTab({
@@ -472,7 +473,15 @@ describe('useCollectionTree', () => {
     expect(tree.contextMenuCollection.value?.id).toBe(col.id);
 
     const items = tree.contextMenuItems.value;
-    expect(items).toHaveLength(7);
+    expect(items).toHaveLength(8);
+
+    const authAction = items.find((i) => i.id === 'collection-auth');
+    expect(authAction).toBeDefined();
+    authAction?.action();
+    expect(tree.isCollectionSettingsOpen.value).toBe(true);
+    expect(tree.settingsCollection.value?.id).toBe(col.id);
+    tree.closeCollectionSettings();
+    expect(tree.isCollectionSettingsOpen.value).toBe(false);
 
     const runAction = items.find((i) => i.id === 'run-collection');
     runAction?.action();
@@ -516,5 +525,95 @@ describe('useCollectionTree', () => {
     expect(tree.contextMenuItems.value).toEqual([]);
 
     linkClickSpy.mockRestore();
+  });
+
+  it('should manage import mode modal and scan folders for collection and environment files', async () => {
+    const { environments, activeEnvironment, deleteEnvironment, setActiveEnvironment } = useEnvironments();
+    [...environments.value].forEach((env) => {
+      deleteEnvironment(env.id);
+    });
+    setActiveEnvironment(null);
+
+    const tree = useCollectionTree();
+    expect(tree.isImportModalOpen.value).toBe(false);
+
+    tree.openImportModal();
+    expect(tree.isImportModalOpen.value).toBe(true);
+    tree.closeImportModal();
+    expect(tree.isImportModalOpen.value).toBe(false);
+
+    const folderCol = new File(
+      [JSON.stringify({ info: { name: 'Zendesk API' }, item: [] })],
+      'zendesk.collection.json',
+      { type: 'application/json' },
+    );
+    Object.defineProperty(folderCol, 'webkitRelativePath', {
+      value: 'zendesk/zendesk.collection.json',
+      configurable: true,
+    });
+
+    const folderEnv = new File(
+      [
+        JSON.stringify({
+          name: 'Zendesk Local',
+          values: [{ key: 'token', value: 'z-123', enabled: true }],
+          _postman_variable_scope: 'environment',
+        }),
+      ],
+      'zendesk.environment.json',
+      { type: 'application/json' },
+    );
+    Object.defineProperty(folderEnv, 'webkitRelativePath', {
+      value: 'zendesk/zendesk.environment.json',
+      configurable: true,
+    });
+
+    await tree.handleFilesImport([folderCol, folderEnv], 'folder');
+
+    expect(tree.collections.value.some((c) => c.name === 'Zendesk API')).toBe(true);
+    expect(environments.value.some((e) => e.name === 'Zendesk Local')).toBe(true);
+    expect(activeEnvironment.value?.name).toBe('Zendesk Local');
+    expect(tree.importFeedback.value).toBe('Importado: 1 coleção e 1 ambiente.');
+
+    tree.clearImportFeedback();
+    expect(tree.importFeedback.value).toBeNull();
+
+    const folderColTwo = new File(
+      [JSON.stringify({ info: { name: 'Zendesk API Two' }, item: [] })],
+      'zendesk-two.collection.json',
+      { type: 'application/json' },
+    );
+    const folderEnvTwo = new File(
+      [
+        JSON.stringify({
+          name: 'Zendesk Prod',
+          values: [{ key: 'token', value: 'p-456', enabled: true }],
+          _postman_variable_scope: 'environment',
+        }),
+      ],
+      'zendesk-prod.environment.json',
+      { type: 'application/json' },
+    );
+
+    await tree.handleFilesImport([folderCol, folderColTwo, folderEnv, folderEnvTwo], 'folder');
+    expect(tree.importFeedback.value).toBe('Importado: 2 coleções e 2 ambientes.');
+
+    tree.setFileInputRef(null);
+    tree.setFolderInputRef(null);
+
+    const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+    const invalidJsonFile = new File(['invalid'], 'broken.json', { type: 'application/json' });
+    await tree.handleFilesImport([invalidJsonFile], 'folder');
+    expect(alertMock).toHaveBeenCalledWith(
+      'Nenhuma collection ou environment válido encontrado na pasta selecionada.',
+    );
+
+    await tree.handleFilesImport([invalidJsonFile], 'file');
+    expect(alertMock).toHaveBeenCalledWith(
+      'Erro ao importar arquivo. Certifique-se de que o arquivo é uma collection ou environment válido do Trex ou do Postman.',
+    );
+
+    await tree.handleFilesImport(null, 'folder');
+    alertMock.mockRestore();
   });
 });

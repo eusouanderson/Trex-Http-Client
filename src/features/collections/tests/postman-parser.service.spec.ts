@@ -206,4 +206,199 @@ describe('PostmanParserService', () => {
     expect(result.items[0]?.body).toBe(JSON.stringify({ field1: 'value1', novalue: '' }, null, 2));
     expect(result.items[1]?.body).toBe('');
   });
+
+  it('should extract collection, folder, request, and noauth configurations', () => {
+    const postmanJson = {
+      info: { name: 'Auth Collection' },
+      auth: {
+        type: 'bearer',
+        bearer: [{ key: 'token', value: '{{col_token}}' }],
+      },
+      item: [
+        {
+          name: 'Inherits Collection Auth',
+          request: {
+            method: 'GET',
+            url: 'https://api.example.com/inherit',
+          },
+        },
+        {
+          name: 'Public NoAuth',
+          request: {
+            method: 'GET',
+            url: 'https://api.example.com/public',
+            auth: { type: 'noauth' },
+          },
+        },
+        {
+          name: 'Scoped Folder',
+          auth: {
+            type: 'apikey',
+            apikey: [
+              { key: 'key', value: 'X-Folder-Key' },
+              { key: 'value', value: 'folder-secret' },
+            ],
+          },
+          item: [
+            {
+              name: 'Child Inheriting Folder',
+              request: {
+                method: 'POST',
+                url: 'https://api.example.com/folder-child',
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    const parser = new PostmanParserService();
+    const result = parser.parse(JSON.stringify(postmanJson));
+
+    expect(result.auth).toEqual({
+      type: 'bearer',
+      token: '{{col_token}}',
+      prefix: 'Bearer',
+      enabled: true,
+    });
+    expect(result.items[0]?.auth).toBeUndefined();
+    expect(result.items[1]?.auth).toEqual({ type: 'none' });
+    expect(result.items[2]?.auth).toEqual({
+      type: 'apiKey',
+      key: 'X-Folder-Key',
+      value: 'folder-secret',
+      addTo: 'header',
+      enabled: true,
+    });
+  });
+
+  it('should extract event test scripts for each endpoint while ignoring prerequest and empty scripts', () => {
+    const postmanJson = {
+      info: {
+        name: 'DMCS-3276 Gateway Zendesk (local)',
+      },
+      event: [
+        {
+          listen: 'prerequest',
+          script: {
+            type: 'text/javascript',
+            exec: ["if (!pm.environment.get('ticket')) { pm.environment.set('ticket', String(Date.now())); }"],
+          },
+        },
+      ],
+      item: [
+        {
+          name: 'Auth - Token',
+          request: {
+            method: 'POST',
+            url: 'https://gateway.local/auth/token',
+          },
+          event: [
+            {
+              listen: 'test',
+              script: {
+                type: 'text/javascript',
+                exec: [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('token', pm.response.json().access_token);",
+                ],
+              },
+            },
+          ],
+        },
+        {
+          name: 'No Script Endpoint',
+          request: {
+            method: 'GET',
+            url: 'https://gateway.local/health',
+          },
+        },
+        {
+          name: 'Tickets',
+          event: [
+            {
+              listen: 'test',
+              script: {
+                type: 'text/javascript',
+                exec: ["pm.test('Corpo JSON', () => pm.response.json());"],
+              },
+            },
+          ],
+          item: [
+            {
+              name: 'Create Ticket',
+              request: {
+                method: 'POST',
+                url: 'https://gateway.local/tickets',
+              },
+              event: [
+                {
+                  listen: 'prerequest',
+                  script: {
+                    exec: ["pm.environment.set('local', '1');"],
+                  },
+                },
+                {
+                  listen: 'test',
+                  script: {
+                    type: 'text/javascript',
+                    exec: ["pm.test('HTTP 200|201', () => pm.expect([200, 201]).to.include(pm.response.code));"],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const parser = new PostmanParserService();
+    const result = parser.parse(JSON.stringify(postmanJson));
+
+    expect(result.items[0]?.testScript).toBe(
+      [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "pm.environment.set('token', pm.response.json().access_token);",
+      ].join('\n'),
+    );
+    expect(result.items[1]?.testScript).toBeUndefined();
+    expect(result.items[2]?.testScript).toBe(
+      [
+        "pm.test('Corpo JSON', () => pm.response.json());",
+        "pm.test('HTTP 200|201', () => pm.expect([200, 201]).to.include(pm.response.code));",
+      ].join('\n'),
+    );
+  });
+
+  it('should inherit collection-level test scripts when defined alongside endpoint test scripts', () => {
+    const postmanJson = {
+      info: {
+        name: 'Collection Tests',
+      },
+      event: [
+        {
+          listen: 'test',
+          script: {
+            exec: ["pm.test('Status below 500', () => pm.expect(pm.response.code).to.be.lessThan(500));"],
+          },
+        },
+      ],
+      item: [
+        {
+          name: 'Ping',
+          request: {
+            method: 'GET',
+            url: 'https://api.example.com/ping',
+          },
+        },
+      ],
+    };
+
+    const parser = new PostmanParserService();
+    const result = parser.parse(JSON.stringify(postmanJson));
+
+    expect(result.items[0]?.testScript).toBe(
+      "pm.test('Status below 500', () => pm.expect(pm.response.code).to.be.lessThan(500));",
+    );
+  });
 });
