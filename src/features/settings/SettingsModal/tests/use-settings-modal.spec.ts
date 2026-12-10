@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
 import { useEnvironments } from '../../../environments';
 import { ThemeParserService } from '../../theme-parser.service';
+import { useSettings } from '../../use-settings';
 import { useSettingsModal } from '../use-settings-modal';
 
 describe('useSettingsModal', () => {
@@ -292,6 +293,30 @@ describe('useSettingsModal', () => {
   it('should expose github issues URL for feedback', () => {
     const modal = useSettingsModal();
     expect(modal.issuesUrl).toBe('https://github.com/eusouanderson/Trex-Http-Client/issues');
+  });
+
+  it('should toggle cors proxy, update url and validate url format', () => {
+    const modal = useSettingsModal();
+    const { updateSettings } = useSettings();
+
+    expect(modal.settings.value.corsProxyEnabled).toBe(false);
+    expect(modal.isCorsProxyUrlValid.value).toBe(true);
+
+    modal.toggleCorsProxy();
+    expect(modal.settings.value.corsProxyEnabled).toBe(true);
+
+    modal.setCorsProxyUrl('https://proxy.dino.dev/?url={url}');
+    expect(modal.settings.value.corsProxyUrl).toBe('https://proxy.dino.dev/?url={url}');
+    expect(modal.isCorsProxyUrlValid.value).toBe(true);
+
+    modal.setCorsProxyUrl('invalid-proxy-url');
+    expect(modal.isCorsProxyUrlValid.value).toBe(false);
+
+    updateSettings({ corsProxyUrl: undefined });
+    expect(modal.isCorsProxyUrlValid.value).toBe(true);
+
+    modal.toggleCorsProxy();
+    expect(modal.settings.value.corsProxyEnabled).toBe(false);
   });
 });
 

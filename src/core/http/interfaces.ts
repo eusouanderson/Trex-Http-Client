@@ -128,7 +128,20 @@ interface ITrexClient {
   };
 }
 
+interface CorsProxyConfig {
+  enabled: boolean;
+  url: string;
+}
+
+interface ICorsProxyService {
+  resolveTargetUrl(targetUrl: string, config?: CorsProxyConfig): string;
+  isValidProxyUrl(proxyUrl: string): boolean;
+  isLikelyCorsError(error: unknown, targetUrl: string, currentOrigin?: string): boolean;
+}
+
 export type {
+  CorsProxyConfig,
+  ICorsProxyService,
   HttpMethod,
   TrexErrorCode,
   QueryParamValue,

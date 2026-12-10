@@ -1,4 +1,4 @@
-import type { HttpMethod } from '../../core/http/interfaces';
+import type { CorsProxyConfig, HttpMethod } from '../../core/http/interfaces';
 import type { AuthConfig } from '../../core/security/interfaces';
 import type { TestExecutionReport } from '../../core/scripts';
 import type { Collection } from '../collections/interfaces';
@@ -78,6 +78,7 @@ interface ExecutionResult {
   headers: Record<string, string>;
   data: unknown;
   error?: string;
+  isCorsError?: boolean;
   testResults?: TestExecutionReport;
   validationIssues?: ValidationIssue[];
 }
@@ -102,7 +103,12 @@ interface ICurlGeneratorService {
 }
 
 interface IRequestRunnerService {
-  execute(tab: RequestTab, timeoutMs?: number, prepared?: PreparedRequest): Promise<ExecutionResult>;
+  execute(
+    tab: RequestTab,
+    timeoutMs?: number,
+    prepared?: PreparedRequest,
+    corsProxy?: CorsProxyConfig,
+  ): Promise<ExecutionResult>;
 }
 
 interface IRequestValidatorService {

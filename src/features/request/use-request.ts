@@ -6,6 +6,7 @@ import type { ExecutionResult, KeyValuePair, RequestTab, ValidationIssue } from 
 import { RequestRunnerService } from './request-runner.service';
 import { RequestValidatorService } from './request-validator.service';
 import { useEnvironments } from '../environments';
+import { useSettings } from '../settings';
 import { createDefaultAuthRegistry } from '../../core/security';
 import { VariableResolverService } from '../../core/variables';
 import { RequestPreparationService } from './request-preparation.service';
@@ -347,7 +348,11 @@ const useRequest = (): UseRequestReturn => {
         collection: parentCollection,
       });
 
-      const result = await requestRunner.execute(currentTab, timeoutMs, prepared);
+      const { settings } = useSettings();
+      const result = await requestRunner.execute(currentTab, timeoutMs, prepared, {
+        enabled: settings.value.corsProxyEnabled === true,
+        url: settings.value.corsProxyUrl ?? '',
+      });
 
       if (
         currentTab.testScript !== undefined &&

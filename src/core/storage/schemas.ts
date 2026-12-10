@@ -177,6 +177,8 @@ const clientSettingsSchema = z.object({
   defaultTimeout: z.number().positive(),
   defaultRetryAttempts: z.number().nonnegative(),
   followRedirects: z.boolean(),
+  corsProxyEnabled: z.boolean().default(false),
+  corsProxyUrl: z.string().default(''),
   globalHeaders: z.record(z.string(), z.string()),
   jsonTheme: jsonThemeSettingsSchema,
   customThemes: z.array(customThemeSchema).default([]),

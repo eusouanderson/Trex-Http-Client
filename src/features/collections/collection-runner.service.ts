@@ -5,6 +5,7 @@ import { RequestPreparationService } from '../request/request-preparation.servic
 import { RequestRunnerService } from '../request/request-runner.service';
 import { RequestValidatorService } from '../request/request-validator.service';
 import { useEnvironments } from '../environments';
+import { useSettings } from '../settings';
 import { useCollections } from './use-collections';
 import type {
   Collection,
@@ -87,6 +88,7 @@ class CollectionRunnerService implements ICollectionRunnerService {
 
     const { activeEnvironment, updateEnvironment } = useEnvironments();
     const { updateItemById } = useCollections();
+    const { settings } = useSettings();
 
     for (const [i, item] of requestItems.entries()) {
       if (signal?.aborted === true) {
@@ -132,7 +134,10 @@ class CollectionRunnerService implements ICollectionRunnerService {
         collection,
       });
 
-      const execResult = await this.requestRunner.execute(tab, 30000, prepared);
+      const execResult = await this.requestRunner.execute(tab, 30000, prepared, {
+        enabled: settings.value.corsProxyEnabled === true,
+        url: settings.value.corsProxyUrl ?? '',
+      });
 
       const tests: CollectionRunItemTestResult[] = [];
 

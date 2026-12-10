@@ -77,6 +77,8 @@ describe('SqlitePersistenceStorage', () => {
         defaultTimeout: 30000,
         defaultRetryAttempts: 1,
         followRedirects: true,
+        corsProxyEnabled: false,
+        corsProxyUrl: '',
         globalHeaders: {},
         jsonTheme: {
           preset: 'dino',

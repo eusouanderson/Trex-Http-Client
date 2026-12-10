@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useCollections } from '../../collections';
+import { useSettings } from '../../settings';
 import { useRequest } from '../use-request';
 import { RequestValidatorService } from '../request-validator.service';
 
@@ -439,5 +440,47 @@ describe('useRequest', () => {
     expect(retrieved).not.toBeNull();
     expect(retrieved?.status).toBe(200);
     expect(executionResultsByTab.value[tab.id]?.status).toBe(200);
+  });
+
+  it('should forward cors proxy settings during sendRequest and handle undefined proxy url', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        statusText: 'OK',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const { updateSettings, resetSettings } = useSettings();
+    updateSettings({
+      corsProxyEnabled: true,
+      corsProxyUrl: 'https://proxy.dino.dev/?url={url}',
+    });
+
+    const { createTab, sendRequest, executionResult } = useRequest();
+    createTab({
+      url: 'https://api.external-dino.dev/fossils',
+      method: 'GET',
+    });
+
+    await sendRequest();
+    expect(executionResult.value?.status).toBe(200);
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe(
+      'https://proxy.dino.dev/?url=https%3A%2F%2Fapi.external-dino.dev%2Ffossils',
+    );
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        statusText: 'OK',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    updateSettings({ corsProxyEnabled: false, corsProxyUrl: undefined });
+    await sendRequest();
+    expect(fetchSpy.mock.calls[1]?.[0]).toBe('https://api.external-dino.dev/fossils');
+
+    resetSettings();
+    fetchSpy.mockRestore();
   });
 });
