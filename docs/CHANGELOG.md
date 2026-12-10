@@ -1,3 +1,10 @@
+# [1.27.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.26.0...v1.27.0) (2026-12-10)
+
+
+### Features
+
+* **http:** adicionar suporte a proxy cors configuravel e diagnostico de erro cors ([cb417dd](https://github.com/eusouanderson/Trex-Http-Client/commit/cb417dd8bb557bb4524d33aa89fb5da8dabc1dd1))
+
 # [1.26.0](https://github.com/eusouanderson/Trex-Http-Client/compare/v1.25.0...v1.26.0) (2026-12-04)
 
 
