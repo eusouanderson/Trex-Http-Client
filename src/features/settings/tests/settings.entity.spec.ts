@@ -36,6 +36,8 @@ describe('SettingsEntity', () => {
     expect(entity.value.fontFamily).toBe('system');
     expect(entity.value.orientation).toBe('horizontal');
     expect(entity.value.panelLayout).toBe('default');
+    expect(entity.value.corsProxyEnabled).toBe(false);
+    expect(entity.value.corsProxyUrl).toBe('');
     expect(entity.value.jsonTheme.preset).toBe('dino');
     expect(entity.value.customThemes).toEqual([]);
   });

@@ -1,4 +1,10 @@
-import { createTrexClient, TrexHttpError } from '../../core/http';
+import {
+  CorsProxyService,
+  createTrexClient,
+  TrexHttpError,
+  type CorsProxyConfig,
+  type ICorsProxyService,
+} from '../../core/http';
 import { createDemoEndpointService, type IDemoEndpointService } from '../../core/endpoints';
 import type { QueryParams, TrexRequestConfig } from '../../core/http/interfaces';
 import type {
@@ -12,20 +18,29 @@ import type { PreparedRequest } from './request-preparation.service';
 class RequestRunnerService implements IRequestRunnerService {
   public readonly fetchFn: typeof fetch;
   private readonly demoEndpoints: IDemoEndpointService;
+  private readonly corsProxyService: ICorsProxyService;
+  private readonly customFetch?: typeof fetch;
 
-  constructor(customFetch?: typeof fetch, demoEndpoints?: IDemoEndpointService) {
+  constructor(
+    customFetch?: typeof fetch,
+    demoEndpoints?: IDemoEndpointService,
+    corsProxyService?: ICorsProxyService,
+  ) {
+    this.customFetch = customFetch;
     this.demoEndpoints = demoEndpoints ?? createDemoEndpointService();
-    this.fetchFn = this.resolveFetch(customFetch);
+    this.corsProxyService = corsProxyService ?? new CorsProxyService();
+    this.fetchFn = this.createFetch();
   }
 
-  private resolveFetch = (customFetch?: typeof fetch): typeof fetch => {
+  private createFetch = (corsProxy?: CorsProxyConfig): typeof fetch => {
     return async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       const urlString = typeof input === 'string' ? input : 'url' in input ? input.url : input.href;
       if (this.demoEndpoints.matches(urlString)) {
         return this.demoEndpoints.dispatch(urlString, init);
       }
-      const activeFetch = customFetch ?? globalThis.fetch;
-      return activeFetch(input, init);
+      const activeFetch = this.customFetch ?? globalThis.fetch;
+      const resolvedUrl = this.corsProxyService.resolveTargetUrl(urlString, corsProxy);
+      return activeFetch(resolvedUrl !== urlString ? resolvedUrl : input, init);
     };
   };
 
@@ -33,10 +48,12 @@ class RequestRunnerService implements IRequestRunnerService {
     tab: RequestTab,
     timeoutMs?: number,
     prepared?: PreparedRequest,
+    corsProxy?: CorsProxyConfig,
   ): Promise<ExecutionResult> {
     const startTime = performance.now();
+    const requestFetch = corsProxy ? this.createFetch(corsProxy) : this.fetchFn;
     const client = createTrexClient({
-      fetch: this.fetchFn,
+      fetch: requestFetch,
       timeout: timeoutMs,
     });
 
@@ -136,16 +153,20 @@ class RequestRunnerService implements IRequestRunnerService {
         };
       }
 
-      const errorMessage = (err as Error).message;
+      const isCorsError = this.corsProxyService.isLikelyCorsError(err, targetUrl);
+      const errorMessage = isCorsError
+        ? 'Requisição bloqueada pela política de CORS do navegador (o servidor de destino não retornou Access-Control-Allow-Origin).'
+        : (err as Error).message;
 
       return {
         status: 0,
-        statusText: 'Error',
+        statusText: isCorsError ? 'CORS Error' : 'Error',
         durationMs,
         sizeBytes: 0,
         headers: {},
         data: null,
         error: errorMessage,
+        ...(isCorsError ? { isCorsError: true } : {}),
       };
     }
   }

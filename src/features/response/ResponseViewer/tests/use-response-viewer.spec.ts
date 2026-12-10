@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { useSettings } from '../../../settings';
 import { useResponseViewer } from '../use-response-viewer';
 
 describe('useResponseViewer', () => {
@@ -58,5 +59,25 @@ describe('useResponseViewer', () => {
     expect(viewer.activeTab.value).toBe('diff');
     viewer.setTab('body');
     expect(viewer.activeTab.value).toBe('body');
+  });
+
+  it('should open settings modal on network tab when openCorsProxySettings is called', () => {
+    const { isOpen, closeSettings } = useSettings();
+    closeSettings();
+    const events: CustomEvent<{ tab?: string }>[] = [];
+    const listener = (e: Event): void => {
+      events.push(e as CustomEvent<{ tab?: string }>);
+    };
+    window.addEventListener('trex:open-settings-tab', listener);
+
+    const viewer = useResponseViewer();
+    viewer.openCorsProxySettings();
+
+    expect(isOpen.value).toBe(true);
+    expect(events).toHaveLength(1);
+    expect(events[0]?.detail.tab).toBe('network');
+
+    window.removeEventListener('trex:open-settings-tab', listener);
+    closeSettings();
   });
 });

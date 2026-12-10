@@ -380,4 +380,83 @@ describe('RequestRunnerService', () => {
     const calledInit = mockFetch.mock.calls[0]?.[1];
     expect(calledInit?.body).toBe('Hello Tyrannosaurus');
   });
+
+  it('should route cross-origin request through configured cors proxy', async () => {
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ proxied: true }), {
+        status: 200,
+        statusText: 'OK',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const tab: RequestTab = {
+      id: 'tab-cors-proxy',
+      name: 'Proxied GET',
+      method: 'GET',
+      url: 'https://api.dino.dev/trex',
+      params: [{ id: 'p1', key: 'era', value: 'cretaceous', enabled: true }],
+      headers: [],
+      bodyType: 'none',
+      body: '',
+      isDirty: false,
+    };
+
+    const result = await service.execute(tab, undefined, undefined, {
+      enabled: true,
+      url: 'https://proxy.dino.dev/?url={url}',
+    });
+
+    expect(result.status).toBe(200);
+    expect(result.data).toEqual({ proxied: true });
+    expect(mockFetch.mock.calls[0]?.[0]).toBe(
+      'https://proxy.dino.dev/?url=https%3A%2F%2Fapi.dino.dev%2Ftrex%3Fera%3Dcretaceous',
+    );
+  });
+
+  it('should not route demo endpoints through cors proxy even when enabled', async () => {
+    const demoService = new RequestRunnerService(mockFetch);
+    const tab: RequestTab = {
+      id: 'tab-demo-no-proxy',
+      name: 'Demo Req',
+      method: 'GET',
+      url: 'https://eusouanderson.github.io/Trex-Http-Client/get',
+      params: [],
+      headers: [],
+      bodyType: 'none',
+      body: '',
+      isDirty: false,
+    };
+
+    const result = await demoService.execute(tab, undefined, undefined, {
+      enabled: true,
+      url: 'https://proxy.dino.dev/?url={url}',
+    });
+
+    expect(result.status).toBe(200);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('should detect likely CORS failure when cross-origin fetch throws TypeError', async () => {
+    mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    const tab: RequestTab = {
+      id: 'tab-cors-blocked',
+      name: 'Blocked Req',
+      method: 'GET',
+      url: 'https://github.com/eusouanderson?tab=repositories&limit=10',
+      params: [],
+      headers: [],
+      bodyType: 'none',
+      body: '',
+      isDirty: false,
+    };
+
+    const result = await service.execute(tab);
+
+    expect(result.status).toBe(0);
+    expect(result.statusText).toBe('CORS Error');
+    expect(result.isCorsError).toBe(true);
+    expect(result.error).toContain('Access-Control-Allow-Origin');
+  });
 });

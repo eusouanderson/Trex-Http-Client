@@ -75,6 +75,8 @@ class SettingsEntity {
     defaultTimeout: 10000,
     defaultRetryAttempts: 0,
     followRedirects: true,
+    corsProxyEnabled: false,
+    corsProxyUrl: '',
     globalHeaders: {},
     jsonTheme: {
       preset: 'dino',

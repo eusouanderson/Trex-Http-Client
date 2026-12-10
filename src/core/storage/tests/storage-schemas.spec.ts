@@ -132,9 +132,18 @@ describe('Storage Schemas (Zod)', () => {
     expect(parsed.theme).toBe('dino');
     expect(parsed.orientation).toBe('horizontal');
     expect(parsed.panelLayout).toBe('default');
+    expect(parsed.corsProxyEnabled).toBe(false);
+    expect(parsed.corsProxyUrl).toBe('');
 
-    const separated = validateClientSettings({ ...raw, panelLayout: 'separated' });
+    const separated = validateClientSettings({
+      ...raw,
+      panelLayout: 'separated',
+      corsProxyEnabled: true,
+      corsProxyUrl: 'https://proxy.dino.dev/?url={url}',
+    });
     expect(separated.panelLayout).toBe('separated');
+    expect(separated.corsProxyEnabled).toBe(true);
+    expect(separated.corsProxyUrl).toBe('https://proxy.dino.dev/?url={url}');
   });
 
   it('should validate client settings with custom themes', () => {

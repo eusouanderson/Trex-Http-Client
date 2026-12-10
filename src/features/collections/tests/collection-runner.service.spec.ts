@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { useSettings } from '../../settings';
 import type { Collection } from '../interfaces';
 import { CollectionRunnerService } from '../collection-runner.service';
 import type { RequestValidatorService } from '../../request';
@@ -325,5 +326,53 @@ describe('CollectionRunnerService', () => {
     const report = await customRunner.run(col);
     expect(report.failed).toBe(1);
     expect(report.items[0]?.error).toBe('Erro de validação preventiva');
+  });
+
+  it('should forward cors proxy settings when running collection requests', async () => {
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        statusText: 'OK',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const { updateSettings, resetSettings } = useSettings();
+    updateSettings({
+      corsProxyEnabled: true,
+      corsProxyUrl: 'https://proxy.dino.dev/?url={url}',
+    });
+
+    const col: Collection = {
+      id: 'col-proxy',
+      name: 'Proxy Col',
+      items: [
+        {
+          id: 'req-proxy',
+          name: 'Proxy Item',
+          type: 'request',
+          url: 'https://api.dino.dev/batch',
+        },
+      ],
+    };
+
+    const report = await runner.run(col);
+    expect(report.passed).toBe(1);
+    expect(mockFetch.mock.calls[0]?.[0]).toBe(
+      'https://proxy.dino.dev/?url=https%3A%2F%2Fapi.dino.dev%2Fbatch',
+    );
+
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        statusText: 'OK',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    updateSettings({ corsProxyEnabled: false, corsProxyUrl: undefined });
+    await runner.run(col);
+    expect(mockFetch.mock.calls[1]?.[0]).toBe('https://api.dino.dev/batch');
+
+    resetSettings();
   });
 });

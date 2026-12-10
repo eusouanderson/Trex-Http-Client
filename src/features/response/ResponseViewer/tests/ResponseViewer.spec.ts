@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ResponseViewer } from '../../index';
+import { useSettings } from '../../../settings';
 import { useResponseViewer } from '../use-response-viewer';
 
 describe('ResponseViewer Component', () => {
@@ -240,5 +241,37 @@ describe('ResponseViewer Component', () => {
     await diffBtn?.trigger('click');
 
     expect(wrapper.text()).toContain('Comparar com:');
+  });
+
+  it('should render CORS help card and open network settings when isCorsError is true', async () => {
+    const { isOpen, closeSettings } = useSettings();
+    closeSettings();
+
+    const wrapper = mount(ResponseViewer, {
+      props: {
+        loading: false,
+        result: {
+          status: 0,
+          statusText: 'CORS Error',
+          durationMs: 12,
+          sizeBytes: 0,
+          headers: {},
+          data: null,
+          error: 'Requisição bloqueada pela política de CORS do navegador.',
+          isCorsError: true,
+        },
+      },
+    });
+
+    const corsHelp = wrapper.find('[data-testid="cors-error-help"]');
+    expect(corsHelp.exists()).toBe(true);
+    expect(corsHelp.text()).toContain('Bloqueio de CORS detectado');
+
+    const configBtn = wrapper.find('[data-testid="open-cors-proxy-settings"]');
+    expect(configBtn.exists()).toBe(true);
+    await configBtn.trigger('click');
+
+    expect(isOpen.value).toBe(true);
+    closeSettings();
   });
 });

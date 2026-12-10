@@ -4,6 +4,7 @@ import { dinosaurIconService } from '@/core/icons';
 import type { ContributorItem } from '@/core/icons';
 import { FontService } from '@/core/fonts';
 import type { FontOption } from '@/core/fonts';
+import { CorsProxyService } from '@/core/http';
 import type {
   CustomTheme,
   JsonColorField,
@@ -109,6 +110,7 @@ const JSON_COLOR_FIELDS: JsonColorField[] = [
 
 const themeParser = new ThemeParserService();
 const fontService = new FontService();
+const corsProxyService = new CorsProxyService();
 
 interface UseSettingsModalReturn {
   activeTab: typeof activeTabState;
@@ -130,6 +132,9 @@ interface UseSettingsModalReturn {
   setTimeoutValue: (timeoutMs: number) => void;
   setRetryAttempts: (attempts: number) => void;
   toggleFollowRedirects: () => void;
+  isCorsProxyUrlValid: ComputedRef<boolean>;
+  toggleCorsProxy: () => void;
+  setCorsProxyUrl: (url: string) => void;
   setJsonColor: (field: keyof Omit<JsonThemeSettings, 'preset'>, color: string) => void;
   setJsonPreset: (preset: JsonPresetName) => void;
   importCustomTheme: (jsonString: string) => { success: boolean; error?: string };
@@ -236,6 +241,20 @@ const useSettingsModal = (options?: UseSettingsModalOptions): UseSettingsModalRe
 
   const toggleFollowRedirects = (): void => {
     updateSettings({ followRedirects: !settings.value.followRedirects });
+  };
+
+  const isCorsProxyUrlValid = computed<boolean>(() => {
+    return corsProxyService.isValidProxyUrl(settings.value.corsProxyUrl ?? '');
+  });
+
+  const toggleCorsProxy = (): void => {
+    updateSettings({
+      corsProxyEnabled: settings.value.corsProxyEnabled !== true,
+    });
+  };
+
+  const setCorsProxyUrl = (corsProxyUrl: string): void => {
+    updateSettings({ corsProxyUrl });
   };
 
   const setJsonColor = (
@@ -351,6 +370,9 @@ const useSettingsModal = (options?: UseSettingsModalOptions): UseSettingsModalRe
     setTimeoutValue,
     setRetryAttempts,
     toggleFollowRedirects,
+    isCorsProxyUrlValid,
+    toggleCorsProxy,
+    setCorsProxyUrl,
     setJsonColor,
     setJsonPreset,
     importCustomTheme,

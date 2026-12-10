@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, Circle, Clock, Lightbulb, Package } from 'lucide-vue-next';
+import { AlertTriangle, Circle, Clock, Globe, Lightbulb, Package } from 'lucide-vue-next';
 import { CodeEditor } from '../../../shared/editor/CodeEditor';
 import { AppIcon } from '../../../shared/ui/AppIcon';
 import { ResponseDiffViewer } from '../ResponseDiffViewer';
@@ -16,6 +16,7 @@ const {
   formatDuration,
   getStatusColor,
   formatResponseData,
+  openCorsProxySettings,
   logoSrc,
 } = useResponseViewer();
 </script>
@@ -119,6 +120,29 @@ const {
             <span>Erro na Requisição:</span>
           </div>
           <div>{{ result.error }}</div>
+          <div
+            v-if="result.isCorsError"
+            class="pt-2 border-t border-magma-500/20 space-y-2 font-sans"
+            data-testid="cors-error-help"
+          >
+            <div class="bg-magma-500/5 p-2.5 rounded border border-magma-500/20 text-xs space-y-1.5">
+              <div class="font-semibold text-magma-200 flex items-center gap-1.5">
+                <app-icon :icon="Globe" size="xs" class="text-amber-400" />
+                <span>Bloqueio de CORS detectado</span>
+              </div>
+              <p class="text-fossil-300 text-[11px]">
+                O servidor de destino não retornou o cabeçalho <code class="text-bone-200">Access-Control-Allow-Origin</code> para a origem deste PWA. Configure um Proxy CORS (ex: Cloudflare Worker próprio ou <code class="text-bone-200">npx local-cors-proxy</code>) nas configurações de Rede & HTTP.
+              </p>
+              <button
+                type="button"
+                data-testid="open-cors-proxy-settings"
+                class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-dino-500/20 text-dino-300 border border-dino-500/40 hover:bg-dino-500/30 transition-colors cursor-pointer"
+                @click="openCorsProxySettings"
+              >
+                Configurar Proxy CORS
+              </button>
+            </div>
+          </div>
           <div
             v-if="result.validationIssues && result.validationIssues.length > 0"
             class="pt-2 border-t border-magma-500/20 space-y-1.5 font-sans"

@@ -419,5 +419,31 @@ describe('SettingsModal Component', () => {
       expect(link.attributes('rel')).toContain('noopener');
     });
   });
+
+  it('should configure cors proxy toggle and url in network tab and warn on invalid url', async () => {
+    const wrapper = mount(SettingsModal);
+
+    const networkTabBtn = wrapper
+      .findAll('nav button')
+      .find((btn) => btn.text().includes('Rede & HTTP'));
+    expect(networkTabBtn).toBeDefined();
+    await networkTabBtn?.trigger('click');
+
+    const toggleBtn = wrapper.find('button[aria-label="Ativar Proxy CORS"]');
+    expect(toggleBtn.exists()).toBe(true);
+    await toggleBtn.trigger('click');
+
+    const { settings } = useSettings();
+    expect(settings.value.corsProxyEnabled).toBe(true);
+
+    const proxyInput = wrapper.find('input[aria-label="URL do Proxy CORS"]');
+    expect(proxyInput.exists()).toBe(true);
+    await proxyInput.setValue('ftp://invalid');
+    expect(wrapper.text()).toContain('Informe uma URL HTTP/HTTPS válida');
+
+    await proxyInput.setValue('https://proxy.dino.dev/?url={url}');
+    expect(settings.value.corsProxyUrl).toBe('https://proxy.dino.dev/?url={url}');
+    expect(wrapper.text()).not.toContain('Informe uma URL HTTP/HTTPS válida');
+  });
 });
 

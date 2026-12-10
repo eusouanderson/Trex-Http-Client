@@ -1,3 +1,4 @@
+import { CorsProxyService } from './cors-proxy.service';
 import { InterceptorManager } from './interceptor-manager';
 import { RequestBuilder } from './request-builder';
 import { ResponseParser } from './response-parser';
@@ -6,8 +7,10 @@ import { createTrexClient, TrexClient } from './trex-client';
 import { TrexError, TrexHttpError } from './trex-errors';
 
 export type {
+  CorsProxyConfig,
   ErrorInterceptor,
   HttpMethod,
+  ICorsProxyService,
   IInterceptorManager,
   InferSchemaType,
   ITrexClient,
@@ -24,6 +27,7 @@ export type {
 } from './interfaces';
 
 export {
+  CorsProxyService,
   createTrexClient,
   InterceptorManager,
   RequestBuilder,

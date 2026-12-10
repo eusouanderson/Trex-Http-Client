@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { useSettings } from '../../settings';
 import type { ResponseViewTab } from '../interfaces';
 
 const activeTabState = ref<ResponseViewTab>('body');
@@ -11,6 +12,7 @@ interface UseResponseViewerReturn {
   formatDuration: (ms: number) => string;
   getStatusColor: (status: number) => string;
   formatResponseData: (data: unknown) => string;
+  openCorsProxySettings: () => void;
 }
 
 const useResponseViewer = (): UseResponseViewerReturn => {
@@ -64,6 +66,14 @@ const useResponseViewer = (): UseResponseViewerReturn => {
     return JSON.stringify(data, null, 2);
   };
 
+  const openCorsProxySettings = (): void => {
+    const { openSettings } = useSettings();
+    openSettings();
+    window.dispatchEvent(
+      new CustomEvent('trex:open-settings-tab', { detail: { tab: 'network' } }),
+    );
+  };
+
   return {
     logoSrc,
     activeTab: activeTabState,
@@ -72,6 +82,7 @@ const useResponseViewer = (): UseResponseViewerReturn => {
     formatDuration,
     getStatusColor,
     formatResponseData,
+    openCorsProxySettings,
   };
 };
 

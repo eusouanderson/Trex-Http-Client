@@ -92,6 +92,8 @@ interface ClientSettings {
   defaultTimeout: number;
   defaultRetryAttempts: number;
   followRedirects: boolean;
+  corsProxyEnabled?: boolean;
+  corsProxyUrl?: string;
   globalHeaders: Record<string, string>;
   jsonTheme: JsonThemeSettings;
   customThemes: CustomTheme[];
